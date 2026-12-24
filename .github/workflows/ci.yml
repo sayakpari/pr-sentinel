@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      # Pinned to exact commits, because a tag can be moved to different code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev
+      - name: Ruff lint
+        run: uv run --no-sync python -m ruff check .
+      - name: Ruff format
+        run: uv run --no-sync python -m ruff format --check .
+      - name: MyPy
+        run: uv run --no-sync python -m mypy
+      - name: Tests
+        run: uv run --no-sync python -m pytest
