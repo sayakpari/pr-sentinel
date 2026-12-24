@@ -5,6 +5,7 @@
 - **Phase 0, setup (2026-12-25):** FastAPI server, `GET /health`, settings, tests, Ruff, MyPy, CI
   workflow.
 - **Phase 1, fetch a pull request:** URL check, read-only GitHub client, pagination, limits, skip reasons. 41 tests pass. Real PR fetched: pallets/click#2800.
+- **Phase 2, diff parser and line map:** parser, `is_changed_line`, chunker. 63 tests pass. Added and removed line counts also matched GitHub's own counts for 9 files from 3 real PRs.
 
 ## Decisions
 
@@ -25,4 +26,4 @@
 
 ## Next step
 
-Phase 2: diff parser, line map and chunker.
+Phase 3: AI adapter and first reviewer.
