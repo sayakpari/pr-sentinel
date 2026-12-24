@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # app/config.py -> app -> backend -> project root.
@@ -16,10 +17,16 @@ class Settings(BaseSettings):
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
         env_prefix="PR_SENTINEL_",
+        env_ignore_empty=True,
         extra="ignore",
     )
 
     environment: Literal["development", "test", "production"] = "development"
+
+    # SecretStr hides the value if the settings are ever printed or logged.
+    github_token: SecretStr | None = None
+    max_files: int = Field(default=50, ge=1, le=300)
+    max_diff_chars: int = Field(default=200_000, ge=1_000, le=1_000_000)
 
 
 @lru_cache
