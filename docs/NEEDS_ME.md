@@ -16,10 +16,25 @@ uv run --no-sync python ../benchmarks/check.py cases
 Look for: is the described bug real, are the marked lines right, and does anything in the diff give
 the answer away? If a case is wrong, tell me its name and I will fix or remove it.
 
-## 2. Decide the Semgrep matches (Phase 5)
+## 2. Run Semgrep and decide its matches (Phase 5)
 
-Semgrep makes no AI call, so you can do this before Gemini. See [the README](../README.md#benchmark) for
-the saved runs. If a run has findings near a known bug, its `.decisions.json` file lists them:
+Semgrep makes no AI call, so you can do this before Gemini. It runs on GitHub, because Windows blocks it
+on this computer. You need only the website:
+
+1. Open <https://github.com/sayakpari/pr-sentinel/actions/workflows/semgrep-benchmark.yml> and sign in.
+2. Click **Run workflow** on the right. Keep the branch `main` and the split `test`. Click the green
+   **Run workflow** button.
+3. Reload the page after a few seconds and click the new run. Wait for the green check mark.
+4. On the page of the run, scroll down to **Artifacts** and click **semgrep-test**. This downloads
+   `semgrep-test.zip`.
+5. Right-click the zip file, choose **Extract All**, and move the three files (`.json`,
+   `.decisions.json` and `.md`) directly into `benchmarks/results/`, without a folder around them.
+   Do not rename them.
+
+If the run is red: click the job **semgrep**, open the step with the red cross, and send me its text.
+
+If the run has findings near a known bug, its `.decisions.json` file lists them. Replace `NAME` with the
+name of your file:
 
 ```powershell
 cd backend

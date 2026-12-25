@@ -12,7 +12,7 @@
 - **Phase 6, two agents with LangGraph: WAITING FOR ME.** Security and bug agents run in parallel. Tests cover success, one agent failing, all failing, retry, and the `max_concurrency` limit. 234 tests pass. The comparison with the single reviewer needs the real benchmark run. See [NEEDS_ME.md](NEEDS_ME.md), part 4, steps 2 and 3.
 - **Phase 7, UI, deployment and README: WAITING FOR ME.** Web pages, rate limit, daily spending limit, saved examples, Dockerfile, README, [LEARN.md](LEARN.md) and [CV.md](CV.md). 250 tests pass. Not done: demo link, real example, real benchmark numbers, first Docker build.
 
-- **Work without a key (2026-12-25):** 285 tests pass. No secret found in the files or in the Git history. The whole app was tested in Edge with the fake AI, on a desktop and at 375 and 320 pixels: running, completed, partial and failed reviews, all finding groups, wrong addresses. Fixed: long titles made the page scroll sideways, unknown addresses showed raw JSON, the page icon was missing. The README commands work in a clean clone. Hosting options and steps are in [DEPLOY.md](DEPLOY.md). **Still waiting:** the push to GitHub, and with it CI, the Docker build and the Semgrep results.
+- **Work without a key (2026-12-25):** 287 tests pass. No secret found in the files or in the Git history. The whole app was tested in Edge with the fake AI, on a desktop and at 375 and 320 pixels: running, completed, partial and failed reviews, all finding groups, wrong addresses. Fixed: long titles made the page scroll sideways, unknown addresses showed raw JSON, the page icon was missing. The README commands work in a clean clone. Hosting options and steps are in [DEPLOY.md](DEPLOY.md). The code goes to <https://github.com/sayakpari/pr-sentinel>, where CI also builds the Docker image. **Still waiting:** the Semgrep results, which the owner starts on the website. See [NEEDS_ME.md](NEEDS_ME.md), part 2.
 
 ## Decisions
 
@@ -37,7 +37,6 @@
 - Windows Smart App Control is on and blocks some unsigned files. It always blocked `pytest.exe`, so
   run tools with `python -m`. It also blocks MyPy's compiled files on some days and allows them on
   others. CI runs MyPy on Linux, so its result there counts.
-- The CI workflow has not run yet, because nothing has been pushed to GitHub.
 - `docs/spec.pdf` is not present. The master build prompt is the only specification.
 - GitHub's file list is read up to 1000 files. Any beyond that are counted in `unlisted_file_count`.
 - The prompts have never been tried on a real model, and the Gemini adapter has only seen mocked answers.
@@ -46,7 +45,7 @@
 - Restart handling assumes one server process. Two processes would mark each other's reviews as failed.
 - Two different problems with the same category on the same line are merged as duplicates.
 - Semgrep cannot run on this computer because Smart App Control blocks its engine. A GitHub Actions workflow is ready but has never run.
-- The Dockerfile has never been built, because Docker is not installed. CI builds it after the first push.
+- Docker is not installed on this computer, so only CI builds the image.
 - On a host without a permanent disk, a restart clears the database and with it today's spending count.
 - The rate limit is kept in memory, and behind a proxy it depends on an address that a visitor can fake.
 

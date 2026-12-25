@@ -6,7 +6,7 @@ These contain only numbers that are true today. Use the second one only after yo
 benchmark cases. Add precision and recall only after a real run.
 
 - Built PR Sentinel, a FastAPI service that reviews Python pull requests with AI and accepts a finding
-  only if the code it quotes exists in the real diff. 285 automated tests, strict typing.
+  only if the code it quotes exists in the real diff. 287 automated tests, strict typing.
 - Created a benchmark of 38 cases from 12 open source projects (28 real bug fixes in reverse, 10 clean
   commits) with a written matching rule and separate development and test sets.
 - Designed a LangGraph flow with parallel security and bug agents, a tested concurrency limit, partial

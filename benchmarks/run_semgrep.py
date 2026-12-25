@@ -77,6 +77,13 @@ def to_case_run(case: Case, results: list[dict[str, Any]], version: str) -> Case
     return CaseRun(case_id=case.case_id, status="completed", findings=findings)
 
 
+def not_scanned(cases: list[Case], scanned: list[str]) -> list[str]:
+    """A skipped file would look like a file without problems, so we must know about it."""
+    paths = [path.replace("\\", "/") for path in scanned]
+    wanted = [f"{case.case_id}/{file.path}" for case in cases for file in case.files]
+    return [name for name in wanted if not any(path.endswith(f"/{name}") for path in paths)]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", choices=["development", "test", "all"], required=True)
@@ -96,6 +103,8 @@ def main() -> None:
     if completed.returncode != 0:
         raise SystemExit(f"Semgrep failed:\n{completed.stderr[-3_000:]}")
     output = json.loads(completed.stdout)
+    if missing := not_scanned(cases, output["paths"]["scanned"]):
+        raise SystemExit(f"Semgrep did not scan these files: {', '.join(missing)}")
 
     now = datetime.now(UTC)
     version = f"{output['version']} with {RULES}"
@@ -109,6 +118,7 @@ def main() -> None:
         configurations={SEMGREP: RULES},
         runs={SEMGREP: [to_case_run(case, output["results"], version) for case in cases]},
     )
+    RESULTS.mkdir(exist_ok=True)  # Git does not store an empty folder
     path = RESULTS / f"{now:%Y%m%d-%H%M%S}-{args.split}-semgrep.json"
     path.write_text(run.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
     save_report(path)
