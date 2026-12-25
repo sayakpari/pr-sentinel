@@ -1,0 +1,34 @@
+{
+  "case_id": "bug-05-httpx-empty-iter-bytes",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "encode/httpx",
+  "licence": "BSD-3-Clause",
+  "source_commit": "10b60d47c71e352f06c418f31095f381ea36c6b8",
+  "parent_commit": "06498df528d0f6e0b0fe9c2695b56aedf03de635",
+  "commit_date": "2021-08-31",
+  "category": "bug",
+  "description": "range() gets step 0 and raises ValueError when the content is empty.",
+  "bug_locations": [
+    {
+      "file_path": "httpx/_models.py",
+      "start_line": 1491,
+      "end_line": 1491
+    },
+    {
+      "file_path": "httpx/_models.py",
+      "start_line": 1589,
+      "end_line": 1589
+    }
+  ],
+  "pr_title": "Update _models.py",
+  "files": [
+    {
+      "path": "httpx/_models.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -1488,7 +1488,7 @@ class Response:\n         \"\"\"\n         if hasattr(self, \"_content\"):\n             chunk_size = len(self._content) if chunk_size is None else chunk_size\n-            for i in range(0, len(self._content), max(chunk_size, 1)):\n+            for i in range(0, len(self._content), chunk_size):\n                 yield self._content[i : i + chunk_size]\n         else:\n             decoder = self._get_content_decoder()\n@@ -1586,7 +1586,7 @@ class Response:\n         \"\"\"\n         if hasattr(self, \"_content\"):\n             chunk_size = len(self._content) if chunk_size is None else chunk_size\n-            for i in range(0, len(self._content), max(chunk_size, 1)):\n+            for i in range(0, len(self._content), chunk_size):\n                 yield self._content[i : i + chunk_size]\n         else:\n             decoder = self._get_content_decoder()"
+    }
+  ],
+  "reviewer_verified": false
+}

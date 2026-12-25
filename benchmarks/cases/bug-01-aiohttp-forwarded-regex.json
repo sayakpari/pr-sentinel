@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-01-aiohttp-forwarded-regex",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "aio-libs/aiohttp",
+  "licence": "Apache-2.0",
+  "source_commit": "81581145130127e95812271d75966ac4d9a804b1",
+  "parent_commit": "5a6b5d83d9528b2f077fff37b60ee8258502110d",
+  "commit_date": "2026-12-14",
+  "category": "bug",
+  "description": "The greedy pattern reads several quoted values in a Forwarded header as one value.",
+  "bug_locations": [
+    {
+      "file_path": "aiohttp/web_request.py",
+      "start_line": 120,
+      "end_line": 120
+    }
+  ],
+  "pr_title": "Update web_request.py",
+  "files": [
+    {
+      "path": "aiohttp/web_request.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -117,7 +117,7 @@ _QDTEXT: Final[str] = r\"[{}]\".format(\n \n # This does not have a ReDOS/performance concern as long as it used with re.match().\n _FORWARDED_PAIR: Final[str] = (\n-    rf'[ \\t]*({_TOKEN})=({_TOKEN}|\".*?\")(:\\d{{1,4}})?[ \\t]*(?:\\Z|;)'\n+    rf'[ \\t]*({_TOKEN})=({_TOKEN}|\".*\")(:\\d{{1,4}})?[ \\t]*(?:\\Z|;)'\n )\n _FORWARDED_PAIR_RE: Final[Pattern[str]] = re.compile(_FORWARDED_PAIR)\n "
+    }
+  ],
+  "reviewer_verified": false
+}

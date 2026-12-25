@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-18-werkzeug-external-url-logic",
+  "kind": "buggy",
+  "split": "development",
+  "repository": "pallets/werkzeug",
+  "licence": "BSD-3-Clause",
+  "source_commit": "884437aef93e543ebaff3b9cdbe857ee47e7e00c",
+  "parent_commit": "1b00618e787f40dfb21eba29caf8f8be7c8e1d93",
+  "commit_date": "2026-07-29",
+  "category": "bug",
+  "description": "When neither subdomain nor host matching is enabled, a full URL is built instead of a plain path.",
+  "bug_locations": [
+    {
+      "file_path": "src/werkzeug/routing/map.py",
+      "start_line": 963,
+      "end_line": 969
+    }
+  ],
+  "pr_title": "Update map.py",
+  "files": [
+    {
+      "path": "src/werkzeug/routing/map.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -960,10 +960,13 @@ class MapAdapter:\n \n         # Return a plain path if neither host or subdomain matching is enabled,\n         # or if they are enabled and the current host matches.\n-        if not force_external and (\n-            not (self.map.subdomain_matching or self.map.host_matching)\n-            or (self.map.subdomain_matching and domain_part == self.subdomain)\n-            or (self.map.host_matching and host == self.server_name)\n+        if (\n+            not force_external\n+            and (self.map.subdomain_matching or self.map.host_matching)\n+            and (\n+                (self.map.subdomain_matching and domain_part == self.subdomain)\n+                or (self.map.host_matching and host == self.server_name)\n+            )\n         ):\n             return f\"{self.script_name.rstrip('/')}/{path.lstrip('/')}\"\n "
+    }
+  ],
+  "reviewer_verified": false
+}

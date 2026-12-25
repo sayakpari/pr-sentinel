@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-11-tornado-delitem-keyerror",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "tornadoweb/tornado",
+  "licence": "Apache-2.0",
+  "source_commit": "241f499d3de6f1e49f48b9a6f434b242a01b1232",
+  "parent_commit": "d2bd3a854e16c47d4a16b68ab92207ec2cd9b51b",
+  "commit_date": "2026-09-28",
+  "category": "bug",
+  "description": "Deleting a header raises KeyError when its value is not in the cache yet.",
+  "bug_locations": [
+    {
+      "file_path": "tornado/httputil.py",
+      "start_line": 348,
+      "end_line": 348
+    }
+  ],
+  "pr_title": "Update httputil.py",
+  "files": [
+    {
+      "path": "tornado/httputil.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -345,7 +345,7 @@ class HTTPHeaders(collections.abc.MutableMapping[str, str]):\n \n     def __delitem__(self, name: str) -> None:\n         norm_name = _normalize_header(name)\n-        self._combined_cache.pop(norm_name, None)\n+        del self._combined_cache[norm_name]\n         del self._as_list[norm_name]\n \n     def __len__(self) -> int:"
+    }
+  ],
+  "reviewer_verified": false
+}

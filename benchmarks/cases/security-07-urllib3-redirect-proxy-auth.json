@@ -1,0 +1,29 @@
+{
+  "case_id": "security-07-urllib3-redirect-proxy-auth",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "urllib3/urllib3",
+  "licence": "MIT",
+  "source_commit": "accff72ecc2f6cf5a76d9570198a93ac7c90270e",
+  "parent_commit": "34be4a57e59eb7365bcc37d52e9f8271b5b8d0d3",
+  "commit_date": "2024-06-17",
+  "category": "security",
+  "description": "Proxy-Authorization is not removed when a redirect goes to another host.",
+  "bug_locations": [
+    {
+      "file_path": "src/urllib3/util/retry.py",
+      "start_line": 192,
+      "end_line": 192
+    }
+  ],
+  "pr_title": "Update retry.py",
+  "files": [
+    {
+      "path": "src/urllib3/util/retry.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -189,9 +189,7 @@ class Retry:\n     RETRY_AFTER_STATUS_CODES = frozenset([413, 429, 503])\n \n     #: Default headers to be used for ``remove_headers_on_redirect``\n-    DEFAULT_REMOVE_HEADERS_ON_REDIRECT = frozenset(\n-        [\"Cookie\", \"Authorization\", \"Proxy-Authorization\"]\n-    )\n+    DEFAULT_REMOVE_HEADERS_ON_REDIRECT = frozenset([\"Cookie\", \"Authorization\"])\n \n     #: Default maximum backoff time.\n     DEFAULT_BACKOFF_MAX = 120"
+    }
+  ],
+  "reviewer_verified": false
+}

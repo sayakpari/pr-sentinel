@@ -1,0 +1,400 @@
+[
+  {
+    "case_id": "security-01-sqlparse-output-escape",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "andialbrecht/sqlparse",
+    "licence": "BSD-3-Clause",
+    "commit": "53ff44b53e",
+    "category": "security",
+    "description": "Backslashes are not escaped before quotes, so a backslash before a quote can break out of the generated Python or PHP string."
+  },
+  {
+    "case_id": "security-02-flask-key-order",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "pallets/flask",
+    "licence": "BSD-3-Clause",
+    "commit": "fb54159861",
+    "category": "security",
+    "description": "With key rotation, new sessions are signed with an old fallback key, because the signer uses the last key in the list."
+  },
+  {
+    "case_id": "security-03-tornado-cookie-max-age",
+    "kind": "buggy",
+    "split": "development",
+    "repository": "tornadoweb/tornado",
+    "licence": "Apache-2.0",
+    "commit": "ab4953f126",
+    "category": "security",
+    "description": "A max_age that is not a number is written into the cookie header unchanged, so it can add extra cookie attributes."
+  },
+  {
+    "case_id": "security-04-tornado-openid-check",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "tornadoweb/tornado",
+    "licence": "Apache-2.0",
+    "commit": "b6e21463df",
+    "category": "security",
+    "description": "The OpenID answer is accepted if the text is_valid:true appears anywhere in it, not only as its own line."
+  },
+  {
+    "case_id": "security-05-aiohttp-shared-secure-cookie",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "aio-libs/aiohttp",
+    "licence": "Apache-2.0",
+    "commit": "e11d283620",
+    "category": "security",
+    "description": "Shared cookies marked secure are also sent over connections that are not secure."
+  },
+  {
+    "case_id": "security-06-requests-proxy-auth-leak",
+    "kind": "buggy",
+    "split": "development",
+    "repository": "psf/requests",
+    "licence": "Apache-2.0",
+    "commit": "74ea7cf",
+    "category": "security",
+    "description": "The Proxy-Authorization header is also added for HTTPS, where it is sent to the destination server."
+  },
+  {
+    "case_id": "security-07-urllib3-redirect-proxy-auth",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "urllib3/urllib3",
+    "licence": "MIT",
+    "commit": "accff72",
+    "category": "security",
+    "description": "Proxy-Authorization is not removed when a redirect goes to another host."
+  },
+  {
+    "case_id": "security-08-jinja-xmlattr-keys",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "pallets/jinja",
+    "licence": "BSD-3-Clause",
+    "commit": "d655030",
+    "category": "security",
+    "description": "The characters / > and = are accepted in attribute names, which allows HTML attribute injection.",
+    "clues": [
+      "**Values**",
+      "escaped, safely allowing",
+      "User input should",
+      "contains a space,",
+      "sign, this fails",
+      "should never be used",
+      "    first.",
+      "versionchanged:: 3.1.4",
+      "Keys with ``/``",
+      "are not allowed."
+    ],
+    "not_bug": [
+      "If any key contains a space"
+    ]
+  },
+  {
+    "case_id": "security-09-flask-vary-cookie",
+    "kind": "buggy",
+    "split": "development",
+    "repository": "pallets/flask",
+    "licence": "BSD-3-Clause",
+    "commit": "8705dd3",
+    "category": "security",
+    "description": "The Vary: Cookie header is missing when the session is emptied, so a cache can give one user's response to another."
+  },
+  {
+    "case_id": "bug-01-aiohttp-forwarded-regex",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "aio-libs/aiohttp",
+    "licence": "Apache-2.0",
+    "commit": "8158114513",
+    "category": "bug",
+    "description": "The greedy pattern reads several quoted values in a Forwarded header as one value."
+  },
+  {
+    "case_id": "bug-02-aiohttp-zero-length-part",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "aio-libs/aiohttp",
+    "licence": "Apache-2.0",
+    "commit": "ced8133ea4",
+    "category": "bug",
+    "description": "A body part with Content-Length 0 is treated as if it had no length."
+  },
+  {
+    "case_id": "bug-03-attrs-nested-disabled",
+    "kind": "buggy",
+    "split": "development",
+    "repository": "python-attrs/attrs",
+    "licence": "MIT",
+    "commit": "af9c510912",
+    "category": "bug",
+    "description": "Leaving a nested disabled() block always turns validators on, even if they were off before.",
+    "clues": [
+      "versionchanged:: 26.1.0"
+    ]
+  },
+  {
+    "case_id": "bug-04-httpx-headers-update",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "encode/httpx",
+    "licence": "BSD-3-Clause",
+    "commit": "321d4aa509",
+    "category": "bug",
+    "description": "Updating with repeated headers keeps only the last value of each header."
+  },
+  {
+    "case_id": "bug-05-httpx-empty-iter-bytes",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "encode/httpx",
+    "licence": "BSD-3-Clause",
+    "commit": "10b60d47c7",
+    "category": "bug",
+    "description": "range() gets step 0 and raises ValueError when the content is empty."
+  },
+  {
+    "case_id": "bug-06-jinja-int-overflow",
+    "kind": "buggy",
+    "split": "development",
+    "repository": "pallets/jinja",
+    "licence": "BSD-3-Clause",
+    "commit": "2eb4542cba",
+    "category": "bug",
+    "description": "The int filter raises OverflowError for a value such as 1e10000 instead of returning the default."
+  },
+  {
+    "case_id": "bug-07-marshmallow-enum-getattr",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "marshmallow-code/marshmallow",
+    "licence": "MIT",
+    "commit": "024b5d09e9",
+    "category": "bug",
+    "description": "getattr accepts names that are not enum members, such as __class__ or a method name."
+  },
+  {
+    "case_id": "bug-08-marshmallow-zip-truncates",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "marshmallow-code/marshmallow",
+    "licence": "MIT",
+    "commit": "94234acd1a",
+    "category": "bug",
+    "description": "zip stops at the shorter list, so items that a post_load method added are lost."
+  },
+  {
+    "case_id": "bug-09-requests-empty-netrc",
+    "kind": "buggy",
+    "split": "development",
+    "repository": "psf/requests",
+    "licence": "Apache-2.0",
+    "commit": "47914226c2",
+    "category": "bug",
+    "description": "An empty netrc entry is used as login data and gives empty credentials."
+  },
+  {
+    "case_id": "bug-10-requests-unc-path-loop",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "psf/requests",
+    "licence": "Apache-2.0",
+    "commit": "d8829f9f24",
+    "category": "bug",
+    "description": "The loop never ends when splitting the path no longer makes it shorter."
+  },
+  {
+    "case_id": "bug-11-tornado-delitem-keyerror",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "tornadoweb/tornado",
+    "licence": "Apache-2.0",
+    "commit": "241f499d3d",
+    "category": "bug",
+    "description": "Deleting a header raises KeyError when its value is not in the cache yet."
+  },
+  {
+    "case_id": "bug-12-tornado-zero-timeout",
+    "kind": "buggy",
+    "split": "development",
+    "repository": "tornadoweb/tornado",
+    "licence": "Apache-2.0",
+    "commit": "aac84855f3",
+    "category": "bug",
+    "description": "A timeout of 0 is treated as no timeout, so the caller waits for ever."
+  },
+  {
+    "case_id": "bug-13-tornado-missing-password",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "tornadoweb/tornado",
+    "licence": "Apache-2.0",
+    "commit": "0da761e34e",
+    "category": "bug",
+    "description": "A URL with a username but no password gives password None and an AssertionError later."
+  },
+  {
+    "case_id": "bug-14-urllib3-retry-after-range",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "urllib3/urllib3",
+    "licence": "MIT",
+    "commit": "ef8b211bc9",
+    "category": "bug",
+    "description": "An out of range Retry-After date raises ValueError or OverflowError instead of InvalidHeader."
+  },
+  {
+    "case_id": "bug-15-urllib3-assert-hostname-false",
+    "kind": "buggy",
+    "split": "development",
+    "repository": "urllib3/urllib3",
+    "licence": "MIT",
+    "commit": "52d2eb1d19",
+    "category": "bug",
+    "description": "assert_hostname=False no longer turns off host name checking."
+  },
+  {
+    "case_id": "bug-16-werkzeug-negative-float",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "pallets/werkzeug",
+    "licence": "BSD-3-Clause",
+    "commit": "594452f6a4",
+    "category": "bug",
+    "description": "A small negative float is written with the minus sign in the middle, such as 0.000-1."
+  },
+  {
+    "case_id": "bug-17-werkzeug-multipart-offset",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "pallets/werkzeug",
+    "licence": "BSD-3-Clause",
+    "commit": "89ce5e5a4c",
+    "category": "bug",
+    "description": "The index is relative to a slice but is used as an index into the whole buffer."
+  },
+  {
+    "case_id": "bug-18-werkzeug-external-url-logic",
+    "kind": "buggy",
+    "split": "development",
+    "repository": "pallets/werkzeug",
+    "licence": "BSD-3-Clause",
+    "commit": "884437aef9",
+    "category": "bug",
+    "description": "When neither subdomain nor host matching is enabled, a full URL is built instead of a plain path."
+  },
+  {
+    "case_id": "bug-19-click-flag-default",
+    "kind": "buggy",
+    "split": "test",
+    "repository": "pallets/click",
+    "licence": "BSD-3-Clause",
+    "commit": "bf1e8be90c",
+    "category": "bug",
+    "description": "The help text uses self.default instead of the resolved default value, so it shows the wrong flag name."
+  },
+  {
+    "case_id": "clean-01-aiohttp-query-method",
+    "kind": "clean",
+    "split": "test",
+    "repository": "aio-libs/aiohttp",
+    "licence": "Apache-2.0",
+    "commit": "58bae08b7e",
+    "category": null,
+    "description": "Adds the QUERY method constant."
+  },
+  {
+    "case_id": "clean-02-flask-query-decorator",
+    "kind": "clean",
+    "split": "test",
+    "repository": "pallets/flask",
+    "licence": "BSD-3-Clause",
+    "commit": "89992954ec",
+    "category": null,
+    "description": "Adds an app.query route decorator."
+  },
+  {
+    "case_id": "clean-03-attrs-astuple-speed",
+    "kind": "clean",
+    "split": "development",
+    "repository": "python-attrs/attrs",
+    "licence": "MIT",
+    "commit": "1315e42fe5",
+    "category": null,
+    "description": "Makes astuple faster for simple types."
+  },
+  {
+    "case_id": "clean-04-urllib3-parse-url-speed",
+    "kind": "clean",
+    "split": "test",
+    "repository": "urllib3/urllib3",
+    "licence": "MIT",
+    "commit": "8883fd9000",
+    "category": null,
+    "description": "Adds fast paths to URL parsing."
+  },
+  {
+    "case_id": "clean-05-werkzeug-mime-accept",
+    "kind": "clean",
+    "split": "test",
+    "repository": "pallets/werkzeug",
+    "licence": "BSD-3-Clause",
+    "commit": "4f03444db6",
+    "category": null,
+    "description": "Parses MIME values without a regular expression."
+  },
+  {
+    "case_id": "clean-06-urllib3-memoryview-buffer",
+    "kind": "clean",
+    "split": "development",
+    "repository": "urllib3/urllib3",
+    "licence": "MIT",
+    "commit": "18af0a10ef",
+    "category": null,
+    "description": "Uses memoryview to avoid copies."
+  },
+  {
+    "case_id": "clean-07-marshmallow-index-errors",
+    "kind": "clean",
+    "split": "test",
+    "repository": "marshmallow-code/marshmallow",
+    "licence": "MIT",
+    "commit": "cea3d44f40",
+    "category": null,
+    "description": "Removes a repeated condition."
+  },
+  {
+    "case_id": "clean-08-requests-unused-extraction",
+    "kind": "clean",
+    "split": "test",
+    "repository": "psf/requests",
+    "licence": "Apache-2.0",
+    "commit": "e331a288f3",
+    "category": null,
+    "description": "Removes a function call that is no longer needed."
+  },
+  {
+    "case_id": "clean-09-sqlparse-token-loop",
+    "kind": "clean",
+    "split": "development",
+    "repository": "andialbrecht/sqlparse",
+    "licence": "BSD-3-Clause",
+    "commit": "5ab834471c",
+    "category": null,
+    "description": "Joins two similar loops."
+  },
+  {
+    "case_id": "clean-10-httpx-remove-curio",
+    "kind": "clean",
+    "split": "test",
+    "repository": "encode/httpx",
+    "licence": "BSD-3-Clause",
+    "commit": "b4b27ff677",
+    "category": null,
+    "description": "Removes support for the curio library."
+  }
+]

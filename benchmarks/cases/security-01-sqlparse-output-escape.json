@@ -1,0 +1,34 @@
+{
+  "case_id": "security-01-sqlparse-output-escape",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "andialbrecht/sqlparse",
+  "licence": "BSD-3-Clause",
+  "source_commit": "53ff44b53e27cff78259acc1af015506fea60f63",
+  "parent_commit": "e7d95d494cebc66fd220198ea2eb2cf94a8bb5fe",
+  "commit_date": "2026-06-29",
+  "category": "security",
+  "description": "Backslashes are not escaped before quotes, so a backslash before a quote can break out of the generated Python or PHP string.",
+  "bug_locations": [
+    {
+      "file_path": "sqlparse/filters/output.py",
+      "start_line": 65,
+      "end_line": 67
+    },
+    {
+      "file_path": "sqlparse/filters/output.py",
+      "start_line": 114,
+      "end_line": 116
+    }
+  ],
+  "pr_title": "Update output.py",
+  "files": [
+    {
+      "path": "sqlparse/filters/output.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -62,8 +62,9 @@ class OutputPythonFilter(OutputFilter):\n                     yield sql.Token(T.Whitespace, after_lb)\n                 continue\n \n-            else:\n-                token.value = token.value.replace('\\\\', '\\\\\\\\').replace(\"'\", \"\\\\'\")\n+            # Token has escape chars\n+            elif \"'\" in token.value:\n+                token.value = token.value.replace(\"'\", \"\\\\'\")\n \n             # Put the token\n             yield sql.Token(T.Text, token.value)\n@@ -110,8 +111,9 @@ class OutputPHPFilter(OutputFilter):\n                     yield sql.Token(T.Whitespace, after_lb)\n                 continue\n \n-            else:\n-                token.value = token.value.replace('\\\\', '\\\\\\\\').replace('\"', '\\\\\"')\n+            # Token has escape chars\n+            elif '\"' in token.value:\n+                token.value = token.value.replace('\"', '\\\\\"')\n \n             # Put the token\n             yield sql.Token(T.Text, token.value)"
+    }
+  ],
+  "reviewer_verified": false
+}

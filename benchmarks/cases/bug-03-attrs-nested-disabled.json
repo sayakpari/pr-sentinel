@@ -1,0 +1,34 @@
+{
+  "case_id": "bug-03-attrs-nested-disabled",
+  "kind": "buggy",
+  "split": "development",
+  "repository": "python-attrs/attrs",
+  "licence": "MIT",
+  "source_commit": "af9c510912ce604a94896cc35c27368d5baf6ae6",
+  "parent_commit": "ab7f8b2f4c0f747d5b1575247ce35e5adaad182e",
+  "commit_date": "2026-03-14",
+  "category": "bug",
+  "description": "Leaving a nested disabled() block always turns validators on, even if they were off before.",
+  "bug_locations": [
+    {
+      "file_path": "src/attr/validators.py",
+      "start_line": 82,
+      "end_line": 83
+    },
+    {
+      "file_path": "src/attr/validators.py",
+      "start_line": 87,
+      "end_line": 87
+    }
+  ],
+  "pr_title": "Update validators.py",
+  "files": [
+    {
+      "path": "src/attr/validators.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -79,13 +79,12 @@ def disabled():\n         This context manager is not thread-safe!\n \n     .. versionadded:: 21.3.0\n     \"\"\"\n-    prev = get_run_validators()\n     set_run_validators(False)\n     try:\n         yield\n     finally:\n-        set_run_validators(prev)\n+        set_run_validators(True)\n \n \n @attrs(repr=False, slots=True, unsafe_hash=True)"
+    }
+  ],
+  "reviewer_verified": false
+}

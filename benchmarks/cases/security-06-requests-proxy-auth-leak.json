@@ -1,0 +1,29 @@
+{
+  "case_id": "security-06-requests-proxy-auth-leak",
+  "kind": "buggy",
+  "split": "development",
+  "repository": "psf/requests",
+  "licence": "Apache-2.0",
+  "source_commit": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
+  "parent_commit": "302225334678490ec66b3614a9dddb8a02c5f4fe",
+  "commit_date": "2023-05-22",
+  "category": "security",
+  "description": "The Proxy-Authorization header is also added for HTTPS, where it is sent to the destination server.",
+  "bug_locations": [
+    {
+      "file_path": "requests/sessions.py",
+      "start_line": 327,
+      "end_line": 327
+    }
+  ],
+  "pr_title": "Update sessions.py",
+  "files": [
+    {
+      "path": "requests/sessions.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -324,7 +324,7 @@ class SessionRedirectMixin:\n         except KeyError:\n             username, password = None, None\n \n-        if not scheme.startswith('https') and username and password:\n+        if username and password:\n             headers[\"Proxy-Authorization\"] = _basic_auth_str(username, password)\n \n         return new_proxies"
+    }
+  ],
+  "reviewer_verified": false
+}

@@ -1,0 +1,23 @@
+{
+  "case_id": "clean-02-flask-query-decorator",
+  "kind": "clean",
+  "split": "test",
+  "repository": "pallets/flask",
+  "licence": "BSD-3-Clause",
+  "source_commit": "89992954ec71b594b1b911f98977cdc8ad46a057",
+  "parent_commit": "3596b1ab61cea85edb8970e83ff61daa073facf8",
+  "commit_date": "2026-08-11",
+  "category": null,
+  "description": "Adds an app.query route decorator.",
+  "bug_locations": [],
+  "pr_title": "Update scaffold.py",
+  "files": [
+    {
+      "path": "src/flask/sansio/scaffold.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -300,6 +300,14 @@ class Scaffold:\n         \"\"\"\n         return self._method_route(\"GET\", rule, options)\n \n+    @setupmethod\n+    def query(self, rule: str, **options: t.Any) -> t.Callable[[T_route], T_route]:\n+        \"\"\"Shortcut for :meth:`route` with ``methods=[\"QUERY\"]``.\n+\n+        .. versionadded:: 3.2\n+        \"\"\"\n+        return self._method_route(\"QUERY\", rule, options)\n+\n     @setupmethod\n     def post(self, rule: str, **options: t.Any) -> t.Callable[[T_route], T_route]:\n         \"\"\"Shortcut for :meth:`route` with ``methods=[\"POST\"]``."
+    }
+  ],
+  "reviewer_verified": false
+}

@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-02-aiohttp-zero-length-part",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "aio-libs/aiohttp",
+  "licence": "Apache-2.0",
+  "source_commit": "ced8133ea466a3bbe39d01a42bef79a5d2dbf1b5",
+  "parent_commit": "ed74d78659100e8ac34bc53186b7aac2d5e03887",
+  "commit_date": "2026-09-29",
+  "category": "bug",
+  "description": "A body part with Content-Length 0 is treated as if it had no length.",
+  "bug_locations": [
+    {
+      "file_path": "aiohttp/multipart.py",
+      "start_line": 389,
+      "end_line": 389
+    }
+  ],
+  "pr_title": "Update multipart.py",
+  "files": [
+    {
+      "path": "aiohttp/multipart.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -386,7 +386,7 @@ class BodyPartReader:\n         if carry:\n             self._b64_carry = b\"\"\n             want = max(want, self._boundary_len)\n-        if self._length is not None:\n+        if self._length:\n             fresh = await self._read_chunk_from_length(want)\n         else:\n             fresh = await self._read_chunk_from_stream(want)"
+    }
+  ],
+  "reviewer_verified": false
+}

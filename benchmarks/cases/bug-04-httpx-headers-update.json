@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-04-httpx-headers-update",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "encode/httpx",
+  "licence": "BSD-3-Clause",
+  "source_commit": "321d4aa5097fe7f24cdfed7191c44de589294780",
+  "parent_commit": "8dc9b6bd59114439128d23a60609bee09daf508c",
+  "commit_date": "2022-01-21",
+  "category": "bug",
+  "description": "Updating with repeated headers keeps only the last value of each header.",
+  "bug_locations": [
+    {
+      "file_path": "httpx/_models.py",
+      "start_line": 967,
+      "end_line": 968
+    }
+  ],
+  "pr_title": "Update _models.py",
+  "files": [
+    {
+      "path": "httpx/_models.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -964,10 +964,8 @@ class Headers(typing.MutableMapping[str, str]):\n \n     def update(self, headers: HeaderTypes = None) -> None:  # type: ignore\n         headers = Headers(headers)\n-        for key in headers.keys():\n-            if key in self:\n-                self.pop(key)\n-        self._list.extend(headers._list)\n+        for key, value in headers.raw:\n+            self[key.decode(headers.encoding)] = value.decode(headers.encoding)\n \n     def copy(self) -> \"Headers\":\n         return Headers(self, encoding=self.encoding)"
+    }
+  ],
+  "reviewer_verified": false
+}

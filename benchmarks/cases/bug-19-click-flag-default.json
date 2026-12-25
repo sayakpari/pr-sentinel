@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-19-click-flag-default",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "pallets/click",
+  "licence": "BSD-3-Clause",
+  "source_commit": "bf1e8be90c46428f8bf8b45f295af80cfaf2e188",
+  "parent_commit": "5b1624bf09947d6f10eaffd63d6fb737dfe7656a",
+  "commit_date": "2024-05-21",
+  "category": "bug",
+  "description": "The help text uses self.default instead of the resolved default value, so it shows the wrong flag name.",
+  "bug_locations": [
+    {
+      "file_path": "src/click/core.py",
+      "start_line": 2803,
+      "end_line": 2803
+    }
+  ],
+  "pr_title": "Update core.py",
+  "files": [
+    {
+      "path": "src/click/core.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -2800,7 +2800,7 @@ class Option(Parameter):\n                 # For boolean flags that have distinct True/False opts,\n                 # use the opt without prefix instead of the value.\n                 default_string = split_opt(\n-                    (self.opts if default_value else self.secondary_opts)[0]\n+                    (self.opts if self.default else self.secondary_opts)[0]\n                 )[1]\n             elif self.is_bool_flag and not self.secondary_opts and not default_value:\n                 default_string = \"\""
+    }
+  ],
+  "reviewer_verified": false
+}

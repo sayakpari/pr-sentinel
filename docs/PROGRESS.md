@@ -8,6 +8,7 @@
 - **Phase 2, diff parser and line map:** parser, `is_changed_line`, chunker. 63 tests pass. Added and removed line counts also matched GitHub's own counts for 9 files from 3 real PRs.
 - **Phase 3, first AI reviewer: WAITING FOR ME.** Provider base class with retries, one repair attempt and cost tracking; Anthropic adapter; fake provider; prompt `reviewer_v1`. 87 tests pass with mocked answers. No real AI call has been made. See [NEEDS_ME.md](NEEDS_ME.md), part 1.
 - **Phase 4, validator, database and API:** evidence-based validator, duplicate merging, SQLite with Alembic, three review endpoints, restart handling. 129 tests pass.
+- **Phase 5, benchmark: WAITING FOR ME.** 28 bug cases and 10 clean cases from 12 projects (13 development, 25 test), metrics, runner, reports, Semgrep script and workflow. 226 tests pass. All 476 case lines were compared with the real files on GitHub. No case is checked by a person, and no real run exists. See [NEEDS_ME.md](NEEDS_ME.md), parts 2 to 4.
 
 ## Decisions
 
@@ -19,6 +20,7 @@
 - Anthropic is a provisional provider choice until the owner decides.
 - Line numbers come from the quoted evidence, not from the AI. See [ADR 0003](adr/0003-evidence-decides-the-line-number.md).
 - The pull request is fetched during the POST request, so a wrong URL fails at once and the background job uses one fixed snapshot.
+- A benchmark match needs a person's decision. See [ADR 0004](adr/0004-benchmark-design.md).
 
 ## Known problems
 
@@ -31,7 +33,8 @@
 - The prompt has never been tried on a real model.
 - Restart handling assumes one server process. Two processes would mark each other's reviews as failed.
 - Two different problems with the same category on the same line are merged as duplicates.
+- Semgrep cannot run on this computer because Smart App Control blocks its engine. A GitHub Actions workflow is ready but has never run.
 
 ## Next step
 
-Phase 5: benchmark.
+Phase 6: multiple agents with LangGraph.

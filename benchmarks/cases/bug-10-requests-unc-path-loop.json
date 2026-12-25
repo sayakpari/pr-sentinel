@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-10-requests-unc-path-loop",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "psf/requests",
+  "licence": "Apache-2.0",
+  "source_commit": "d8829f9f242149174e50f45e021ffb81fbbced70",
+  "parent_commit": "b227e3cb82c8d42ea27790d615ecafe12528d3bc",
+  "commit_date": "2021-08-02",
+  "category": "bug",
+  "description": "The loop never ends when splitting the path no longer makes it shorter.",
+  "bug_locations": [
+    {
+      "file_path": "requests/utils.py",
+      "start_line": 253,
+      "end_line": 254
+    }
+  ],
+  "pr_title": "Update utils.py",
+  "files": [
+    {
+      "path": "requests/utils.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -251,8 +251,6 @@ def extract_zipped_paths(path):\n     archive, member = os.path.split(path)\n     while archive and not os.path.exists(archive):\n         archive, prefix = os.path.split(archive)\n-        if not prefix:\n-            break\n         member = '/'.join([prefix, member])\n \n     if not zipfile.is_zipfile(archive):"
+    }
+  ],
+  "reviewer_verified": false
+}

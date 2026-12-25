@@ -26,8 +26,8 @@ Run these from `backend`:
 
 ```powershell
 uv run --no-sync python -m pytest
-uv run --no-sync python -m ruff check .
-uv run --no-sync python -m ruff format --check .
+uv run --no-sync python -m ruff check --config pyproject.toml . ../benchmarks
+uv run --no-sync python -m ruff format --config pyproject.toml --check . ../benchmarks
 uv run --no-sync python -m mypy
 ```
 

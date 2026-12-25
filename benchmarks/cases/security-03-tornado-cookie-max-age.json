@@ -1,0 +1,29 @@
+{
+  "case_id": "security-03-tornado-cookie-max-age",
+  "kind": "buggy",
+  "split": "development",
+  "repository": "tornadoweb/tornado",
+  "licence": "Apache-2.0",
+  "source_commit": "ab4953f1262636343bcc1875117f7a8c93d10509",
+  "parent_commit": "80ec6222be073c7de359332c860371bbae6971dc",
+  "commit_date": "2026-10-06",
+  "category": "security",
+  "description": "A max_age that is not a number is written into the cookie header unchanged, so it can add extra cookie attributes.",
+  "bug_locations": [
+    {
+      "file_path": "tornado/web.py",
+      "start_line": 729,
+      "end_line": 729
+    }
+  ],
+  "pr_title": "Update web.py",
+  "files": [
+    {
+      "path": "tornado/web.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -726,7 +726,7 @@ class RequestHandler:\n             morsel[\"path\"] = path\n         if max_age:\n             # Note change from _ to -.\n-            morsel[\"max-age\"] = str(int(max_age))\n+            morsel[\"max-age\"] = str(max_age)\n         if httponly:\n             # Note that SimpleCookie ignores the value here. The presence of an\n             # httponly (or secure) key is treated as true."
+    }
+  ],
+  "reviewer_verified": false
+}

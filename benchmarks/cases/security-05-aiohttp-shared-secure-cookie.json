@@ -1,0 +1,29 @@
+{
+  "case_id": "security-05-aiohttp-shared-secure-cookie",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "aio-libs/aiohttp",
+  "licence": "Apache-2.0",
+  "source_commit": "e11d2836203a21bec59095498e578d37801027e7",
+  "parent_commit": "25f30573cc01da08f5b962128eebb16b9701ada3",
+  "commit_date": "2026-09-27",
+  "category": "security",
+  "description": "Shared cookies marked secure are also sent over connections that are not secure.",
+  "bug_locations": [
+    {
+      "file_path": "aiohttp/cookiejar.py",
+      "start_line": 457,
+      "end_line": 458
+    }
+  ],
+  "pr_title": "Update cookiejar.py",
+  "files": [
+    {
+      "path": "aiohttp/cookiejar.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -455,9 +455,6 @@ class CookieJar(AbstractCookieJar):\n         # Send shared cookie\n         key = (\"\", \"\")\n         for c in self._cookies[key].values():\n-            if is_not_secure and c[\"secure\"]:\n-                continue\n-\n             # Check cache first\n             if c.key in self._morsel_cache[key]:\n                 filtered[c.key] = self._morsel_cache[key][c.key]"
+    }
+  ],
+  "reviewer_verified": false
+}

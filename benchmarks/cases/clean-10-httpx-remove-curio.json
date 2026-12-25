@@ -1,0 +1,23 @@
+{
+  "case_id": "clean-10-httpx-remove-curio",
+  "kind": "clean",
+  "split": "test",
+  "repository": "encode/httpx",
+  "licence": "BSD-3-Clause",
+  "source_commit": "b4b27ff6777c8906c2b31dd879bd4cc1d9e4f6ce",
+  "parent_commit": "a11fc3849b94157274c98d99501acad05cbfb221",
+  "commit_date": "2023-12-18",
+  "category": null,
+  "description": "Removes support for the curio library.",
+  "bug_locations": [],
+  "pr_title": "Update _utils.py",
+  "files": [
+    {
+      "path": "httpx/_utils.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -295,14 +295,10 @@ class Timer:\n             import trio\n \n             return trio.current_time()\n-        elif library == \"curio\":  # pragma: no cover\n-            import curio\n-\n-            return typing.cast(float, await curio.clock())\n-\n-        import asyncio\n+        else:\n+            import asyncio\n \n-        return asyncio.get_event_loop().time()\n+            return asyncio.get_event_loop().time()\n \n     def sync_start(self) -> None:\n         self.started = time.perf_counter()"
+    }
+  ],
+  "reviewer_verified": false
+}

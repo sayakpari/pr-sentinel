@@ -24,9 +24,9 @@ jobs:
       - name: Install locked dependencies
         run: uv sync --locked --extra dev
       - name: Ruff lint
-        run: uv run --no-sync python -m ruff check .
+        run: uv run --no-sync python -m ruff check --config pyproject.toml . ../benchmarks
       - name: Ruff format
-        run: uv run --no-sync python -m ruff format --check .
+        run: uv run --no-sync python -m ruff format --config pyproject.toml --check . ../benchmarks
       - name: MyPy
         run: uv run --no-sync python -m mypy
       - name: Tests

@@ -1,0 +1,23 @@
+{
+  "case_id": "clean-06-urllib3-memoryview-buffer",
+  "kind": "clean",
+  "split": "development",
+  "repository": "urllib3/urllib3",
+  "licence": "MIT",
+  "source_commit": "18af0a10efc4c99dd028f7ad5a461470b9a8b0fd",
+  "parent_commit": "1f6abac3e6d426c3939b8a17cf4afa099e691ab2",
+  "commit_date": "2025-12-01",
+  "category": null,
+  "description": "Uses memoryview to avoid copies.",
+  "bug_locations": [],
+  "pr_title": "Update response.py",
+  "files": [
+    {
+      "path": "src/urllib3/response.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -231,7 +231,7 @@ class BytesQueueBuffer:\n     \"\"\"\n \n     def __init__(self) -> None:\n-        self.buffer: typing.Deque[bytes] = collections.deque()\n+        self.buffer: typing.Deque[bytes | memoryview[bytes]] = collections.deque()\n         self._size: int = 0\n \n     def __len__(self) -> int:\n@@ -256,6 +256,7 @@ class BytesQueueBuffer:\n             chunk = self.buffer.popleft()\n             chunk_length = len(chunk)\n             if remaining < chunk_length:\n+                chunk = memoryview(chunk)\n                 left_chunk, right_chunk = chunk[:remaining], chunk[remaining:]\n                 ret.write(left_chunk)\n                 self.buffer.appendleft(right_chunk)\n@@ -278,6 +279,8 @@ class BytesQueueBuffer:\n             return b\"\"\n         if len(buffer) == 1:\n             result = buffer.pop()\n+            if isinstance(result, memoryview):\n+                result = result.tobytes()\n         else:\n             ret = io.BytesIO()\n             ret.writelines(buffer.popleft() for _ in range(len(buffer)))"
+    }
+  ],
+  "reviewer_verified": false
+}

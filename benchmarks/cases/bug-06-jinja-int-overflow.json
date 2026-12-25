@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-06-jinja-int-overflow",
+  "kind": "buggy",
+  "split": "development",
+  "repository": "pallets/jinja",
+  "licence": "BSD-3-Clause",
+  "source_commit": "2eb4542cbab101910d220229a8f09c94f76c19d1",
+  "parent_commit": "20be10e566a505cc47bdec5fa6ad56d5fbdfb4ae",
+  "commit_date": "2024-05-20",
+  "category": "bug",
+  "description": "The int filter raises OverflowError for a value such as 1e10000 instead of returning the default.",
+  "bug_locations": [
+    {
+      "file_path": "src/jinja2/filters.py",
+      "start_line": 1002,
+      "end_line": 1002
+    }
+  ],
+  "pr_title": "Update filters.py",
+  "files": [
+    {
+      "path": "src/jinja2/filters.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -999,7 +999,7 @@ def do_int(value: t.Any, default: int = 0, base: int = 10) -> int:\n         # this quirk is necessary so that \"42.23\"|int gives 42.\n         try:\n             return int(float(value))\n-        except (TypeError, ValueError, OverflowError):\n+        except (TypeError, ValueError):\n             return default\n \n "
+    }
+  ],
+  "reviewer_verified": false
+}

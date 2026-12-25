@@ -1,0 +1,29 @@
+{
+  "case_id": "security-04-tornado-openid-check",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "tornadoweb/tornado",
+  "licence": "Apache-2.0",
+  "source_commit": "b6e21463dfec0082e479b555362da9045b64df78",
+  "parent_commit": "ecc40ae19fd30489435635f54841ca45613f59fc",
+  "commit_date": "2026-05-21",
+  "category": "security",
+  "description": "The OpenID answer is accepted if the text is_valid:true appears anywhere in it, not only as its own line.",
+  "bug_locations": [
+    {
+      "file_path": "tornado/auth.py",
+      "start_line": 219,
+      "end_line": 219
+    }
+  ],
+  "pr_title": "Update auth.py",
+  "files": [
+    {
+      "path": "tornado/auth.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -73,7 +73,6 @@ import base64\n import binascii\n import hashlib\n import hmac\n-import re\n import time\n import urllib.parse\n import uuid\n@@ -217,7 +216,7 @@ class OpenIdMixin:\n         self, response: httpclient.HTTPResponse\n     ) -> dict[str, Any]:\n         handler = cast(RequestHandler, self)\n-        if re.search(rb\"(?m)^is_valid:true$\", response.body) is None:\n+        if b\"is_valid:true\" not in response.body:\n             raise AuthError(\"Invalid OpenID response: %r\" % response.body)\n \n         # Make sure we got back at least an email from attribute exchange"
+    }
+  ],
+  "reviewer_verified": false
+}

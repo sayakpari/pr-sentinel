@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-14-urllib3-retry-after-range",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "urllib3/urllib3",
+  "licence": "MIT",
+  "source_commit": "ef8b211bc9cc688a7d68242fbfb583f545793293",
+  "parent_commit": "01cd60b539f808a65e9c5aa93db1c48292432176",
+  "commit_date": "2026-10-21",
+  "category": "bug",
+  "description": "An out of range Retry-After date raises ValueError or OverflowError instead of InvalidHeader.",
+  "bug_locations": [
+    {
+      "file_path": "src/urllib3/util/retry.py",
+      "start_line": 352,
+      "end_line": 352
+    }
+  ],
+  "pr_title": "Update retry.py",
+  "files": [
+    {
+      "path": "src/urllib3/util/retry.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -349,10 +349,7 @@ class Retry:\n             if retry_date_tuple is None:\n                 raise InvalidHeader(f\"Invalid Retry-After header: {retry_after}\")\n \n-            try:\n-                retry_date = email.utils.mktime_tz(retry_date_tuple)\n-            except (ValueError, OverflowError):\n-                raise InvalidHeader(f\"Invalid Retry-After header: {retry_after}\")\n+            retry_date = email.utils.mktime_tz(retry_date_tuple)\n             seconds = retry_date - time.time()\n \n         seconds = max(seconds, 0)"
+    }
+  ],
+  "reviewer_verified": false
+}

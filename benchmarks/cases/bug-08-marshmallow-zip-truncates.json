@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-08-marshmallow-zip-truncates",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "marshmallow-code/marshmallow",
+  "licence": "MIT",
+  "source_commit": "94234acd1a98e5fd8b21ba3e8f78ac87a4996949",
+  "parent_commit": "0f073e6413f3ace8d44e3c7be55df02b696eb30f",
+  "commit_date": "2025-01-19",
+  "category": "bug",
+  "description": "zip stops at the shorter list, so items that a post_load method added are lost.",
+  "bug_locations": [
+    {
+      "file_path": "src/marshmallow/schema.py",
+      "start_line": 1294,
+      "end_line": 1294
+    }
+  ],
+  "pr_title": "Update schema.py",
+  "files": [
+    {
+      "path": "src/marshmallow/schema.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -15,7 +15,6 @@ import warnings\n from abc import ABCMeta\n from collections import OrderedDict, defaultdict\n from collections.abc import Mapping\n-from itertools import zip_longest\n \n from marshmallow import base, class_registry, types\n from marshmallow import fields as ma_fields\n@@ -1292,7 +1291,7 @@ class Schema(base.SchemaABC, metaclass=SchemaMeta):\n                 if pass_original:\n                     data = [\n                         processor(item, original, many=many, **kwargs)\n-                        for item, original in zip_longest(data, original_data)\n+                        for item, original in zip(data, original_data)\n                     ]\n                 else:\n                     data = [processor(item, many=many, **kwargs) for item in data]"
+    }
+  ],
+  "reviewer_verified": false
+}

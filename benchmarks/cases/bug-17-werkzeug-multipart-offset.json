@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-17-werkzeug-multipart-offset",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "pallets/werkzeug",
+  "licence": "BSD-3-Clause",
+  "source_commit": "89ce5e5a4c59bc9d51d360fd5c205b344ecf06c8",
+  "parent_commit": "2a2e371f41aba5d83ca575e65a6409aaa7dc1097",
+  "commit_date": "2023-08-10",
+  "category": "bug",
+  "description": "The index is relative to a slice but is used as an index into the whole buffer.",
+  "bug_locations": [
+    {
+      "file_path": "src/werkzeug/sansio/multipart.py",
+      "start_line": 259,
+      "end_line": 259
+    }
+  ],
+  "pr_title": "Update multipart.py",
+  "files": [
+    {
+      "path": "src/werkzeug/sansio/multipart.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -256,8 +256,7 @@ class MultipartDecoder:\n             # a partial boundary at the end. As the boundary\n             # starts with either a nl or cr find the earliest and\n             # return up to that as data.\n-            last_newline_idx = self.last_newline(data[data_start:])\n-            data_end = del_index = last_newline_idx + data_start\n+            data_end = del_index = self.last_newline(data[data_start:])\n             more_data = True\n         else:\n             match = self.boundary_re.search(data)"
+    }
+  ],
+  "reviewer_verified": false
+}

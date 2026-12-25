@@ -1,0 +1,23 @@
+{
+  "case_id": "clean-03-attrs-astuple-speed",
+  "kind": "clean",
+  "split": "development",
+  "repository": "python-attrs/attrs",
+  "licence": "MIT",
+  "source_commit": "1315e42fe51743fe1c3529da6792dcda2ef6cc1f",
+  "parent_commit": "6ef8d73dd728cdebf939b3a2cd694af57d1f6b5d",
+  "commit_date": "2025-09-08",
+  "category": null,
+  "description": "Makes astuple faster for simple types.",
+  "bug_locations": [],
+  "pr_title": "Update _funcs.py",
+  "files": [
+    {
+      "path": "src/attr/_funcs.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -278,8 +278,11 @@ def astuple(\n         v = getattr(inst, a.name)\n         if filter is not None and not filter(a, v):\n             continue\n+        value_type = type(v)\n         if recurse is True:\n-            if has(v.__class__):\n+            if value_type in _ATOMIC_TYPES:\n+                rv.append(v)\n+            elif has(value_type):\n                 rv.append(\n                     astuple(\n                         v,\n@@ -289,7 +292,7 @@ def astuple(\n                         retain_collection_types=retain,\n                     )\n                 )\n-            elif isinstance(v, (tuple, list, set, frozenset)):\n+            elif issubclass(value_type, (tuple, list, set, frozenset)):\n                 cf = v.__class__ if retain is True else list\n                 items = [\n                     (\n@@ -313,8 +316,8 @@ def astuple(\n                     # Workaround for TypeError: cf.__new__() missing 1 required\n                     # positional argument (which appears, for a namedturle)\n                     rv.append(cf(*items))\n-            elif isinstance(v, dict):\n-                df = v.__class__ if retain is True else dict\n+            elif issubclass(value_type, dict):\n+                df = value_type if retain is True else dict\n                 rv.append(\n                     df(\n                         ("
+    }
+  ],
+  "reviewer_verified": false
+}

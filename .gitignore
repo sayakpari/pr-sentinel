@@ -22,3 +22,7 @@ htmlcov/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Benchmark runs with the fake AI, and downloaded source files
+benchmarks/.practice/
+benchmarks/.semgrep-files/

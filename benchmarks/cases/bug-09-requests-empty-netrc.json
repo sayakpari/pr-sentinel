@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-09-requests-empty-netrc",
+  "kind": "buggy",
+  "split": "development",
+  "repository": "psf/requests",
+  "licence": "Apache-2.0",
+  "source_commit": "47914226c2968802f2cdee3f6f0f6e06e4472f64",
+  "parent_commit": "1b40fdd004bfc8ba5301bcf8a6908264e9b6b877",
+  "commit_date": "2026-02-12",
+  "category": "bug",
+  "description": "An empty netrc entry is used as login data and gives empty credentials.",
+  "bug_locations": [
+    {
+      "file_path": "src/requests/utils.py",
+      "start_line": 234,
+      "end_line": 234
+    }
+  ],
+  "pr_title": "Update utils.py",
+  "files": [
+    {
+      "path": "src/requests/utils.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -231,7 +231,7 @@ def get_netrc_auth(url, raise_errors=False):\n \n         try:\n             _netrc = netrc(netrc_path).authenticators(host)\n-            if _netrc and any(_netrc):\n+            if _netrc:\n                 # Return with login / password\n                 login_i = 0 if _netrc[0] else 1\n                 return (_netrc[login_i], _netrc[2])"
+    }
+  ],
+  "reviewer_verified": false
+}

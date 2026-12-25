@@ -1,0 +1,34 @@
+{
+  "case_id": "security-02-flask-key-order",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "pallets/flask",
+  "licence": "BSD-3-Clause",
+  "source_commit": "fb54159861708558b5f5658ebdc14709d984361c",
+  "parent_commit": "941efd4a36ed0f27e13758874f95e3aa1d3ee163",
+  "commit_date": "2025-03-10",
+  "category": "security",
+  "description": "With key rotation, new sessions are signed with an old fallback key, because the signer uses the last key in the list.",
+  "bug_locations": [
+    {
+      "file_path": "src/flask/sessions.py",
+      "start_line": 321,
+      "end_line": 321
+    },
+    {
+      "file_path": "src/flask/sessions.py",
+      "start_line": 325,
+      "end_line": 326
+    }
+  ],
+  "pr_title": "Update sessions.py",
+  "files": [
+    {
+      "path": "src/flask/sessions.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -318,12 +318,11 @@ class SecureCookieSessionInterface(SessionInterface):\n         if not app.secret_key:\n             return None\n \n-        keys: list[str | bytes] = []\n+        keys: list[str | bytes] = [app.secret_key]\n \n         if fallbacks := app.config[\"SECRET_KEY_FALLBACKS\"]:\n             keys.extend(fallbacks)\n \n-        keys.append(app.secret_key)\n         return URLSafeTimedSerializer(\n             keys,  # type: ignore[arg-type]\n             salt=self.salt,"
+    }
+  ],
+  "reviewer_verified": false
+}

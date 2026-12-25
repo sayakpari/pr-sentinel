@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-16-werkzeug-negative-float",
+  "kind": "buggy",
+  "split": "test",
+  "repository": "pallets/werkzeug",
+  "licence": "BSD-3-Clause",
+  "source_commit": "594452f6a4fe4de38a544962fbf04bfc9d37fbc2",
+  "parent_commit": "f7e37f0bf510fa355fdac3e922cc2078916b021f",
+  "commit_date": "2026-10-01",
+  "category": "bug",
+  "description": "A small negative float is written with the minus sign in the middle, such as 0.000-1.",
+  "bug_locations": [
+    {
+      "file_path": "src/werkzeug/routing/converters.py",
+      "start_line": 302,
+      "end_line": 302
+    }
+  ],
+  "pr_title": "Update converters.py",
+  "files": [
+    {
+      "path": "src/werkzeug/routing/converters.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -299,13 +299,7 @@ class FloatConverter(BaseConverter):\n             return f\"{left}{right}{'0' * (exp - len(right))}.0\"\n \n         # A small number. Expand leading zeros in the fraction part.\n-        if left.startswith(\"-\"):\n-            left = left[1:]\n-            start = \"-0\"\n-        else:\n-            start = \"0\"\n-\n-        return f\"{start}.{'0' * (-exp - len(left))}{left}{right}\"\n+        return f\"0.{'0' * (-exp - len(left))}{left}{right}\"\n \n \n class UUIDConverter(BaseConverter):"
+    }
+  ],
+  "reviewer_verified": false
+}

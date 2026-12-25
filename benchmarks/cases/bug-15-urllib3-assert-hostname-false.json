@@ -1,0 +1,29 @@
+{
+  "case_id": "bug-15-urllib3-assert-hostname-false",
+  "kind": "buggy",
+  "split": "development",
+  "repository": "urllib3/urllib3",
+  "licence": "MIT",
+  "source_commit": "52d2eb1d19cc23b14043591b7d7904c6e5311fa5",
+  "parent_commit": "bfbd47e3da75702f14d124b64ce877a0e0cd331a",
+  "commit_date": "2023-06-02",
+  "category": "bug",
+  "description": "assert_hostname=False no longer turns off host name checking.",
+  "bug_locations": [
+    {
+      "file_path": "src/urllib3/connection.py",
+      "start_line": 743,
+      "end_line": 744
+    }
+  ],
+  "pr_title": "Update connection.py",
+  "files": [
+    {
+      "path": "src/urllib3/connection.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -741,7 +741,6 @@ def _ssl_wrap_socket_and_match_hostname(\n         # `ssl` can't verify fingerprints or alternate hostnames\n         assert_fingerprint\n         or assert_hostname\n-        or assert_hostname is False\n         # We still support OpenSSL 1.0.2, which prevents us from verifying\n         # hostnames easily: https://github.com/pyca/pyopenssl/pull/933\n         or ssl_.IS_PYOPENSSL"
+    }
+  ],
+  "reviewer_verified": false
+}

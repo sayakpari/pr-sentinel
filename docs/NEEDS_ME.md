@@ -42,3 +42,54 @@ To use Anthropic:
    ```
 
    The last line prints the tokens and the estimated cost.
+
+## 2. Check the 38 benchmark cases by hand (Phase 5)
+
+No case counts as final until you confirm it. This command shows each case with a link to the
+original commit, and saves your answer at once. You can stop with `q` and continue later.
+
+```powershell
+cd backend
+uv run --no-sync python ../benchmarks/check.py cases
+```
+
+Look for: is the described bug real, are the marked lines right, and does anything in the diff give
+the answer away? If a case is wrong, tell me its name and I will fix or remove it.
+
+## 3. Run the real benchmark (Phases 5 and 6)
+
+**The `run` command makes paid calls.** It needs part 1. See the estimated price first, for free:
+
+```powershell
+cd backend
+uv run --no-sync python ../benchmarks/run.py estimate --split all
+```
+
+1. Improve prompts only with the development cases:
+   `uv run --no-sync python ../benchmarks/run.py run --split development --yes`
+2. When the prompts are final, run the test cases once:
+   `uv run --no-sync python ../benchmarks/run.py run --split test --yes`
+3. Decide which findings describe the known bug. Use the decisions file that the run printed:
+   `uv run --no-sync python ../benchmarks/check.py matches ../benchmarks/results/NAME.decisions.json`
+4. Write the final report:
+   `uv run --no-sync python ../benchmarks/run.py report ../benchmarks/results/NAME.json`
+5. Copy the numbers from the report into the README table.
+
+## 4. Push to GitHub, then run CI and Semgrep (Phases 0 and 5)
+
+Semgrep could not run on this computer. Windows Smart App Control blocks its engine
+(`semgrep-core.exe`), and Docker and WSL are not installed. I did not go around the block. A GitHub
+Actions workflow runs it instead. That workflow has never run yet.
+
+1. Create an empty repository on <https://github.com/new>. Do not add a README there.
+2. In the project folder, with your own address:
+
+   ```powershell
+   git remote add origin https://github.com/YOUR_NAME/pr-sentinel.git
+   git push -u origin main
+   ```
+
+3. Open the **Actions** tab and check that **CI** is green.
+4. Choose **Semgrep benchmark**, then **Run workflow**, once for each split you need.
+5. Copy the JSON from the last step of the log into a new file in `benchmarks/results/`, then run the
+   `report` command from part 3 on it.
