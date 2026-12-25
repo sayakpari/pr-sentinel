@@ -1,56 +1,19 @@
 """The whole path from HTTP request to saved findings, with fake GitHub and fake AI answers."""
 
-from collections.abc import Iterator
-
 import pytest
 from alembic import command
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.factory import AINotConfiguredError
-from app.ai.fake_provider import ScriptedProvider
-from app.ai.provider import AIProvider, PermanentAIError
+from app.ai.provider import PermanentAIError
 from app.db.models import ReviewRow
 from app.github.errors import PullRequestNotFoundError
-from app.github.models import PullRequest, PullRequestRef
 from app.main import create_app
-from app.review.service import RESTART_MESSAGE, ReviewService
+from app.review.service import RESTART_MESSAGE
 from tests.conftest import alembic_config
-from tests.factories import ai_answer, candidate_data, make_pr
-
-URL = "https://github.com/o/r/pull/1"
-Sessions = sessionmaker[Session]
-
-
-class World:
-    """What GitHub and the AI will answer. Tests change these fields."""
-
-    def __init__(self, sessions: Sessions) -> None:
-        self.pr = make_pr()
-        self.fetch_error: Exception | None = None
-        self.provider: AIProvider = ScriptedProvider([])
-        self.sessions = sessions
-        self.service = ReviewService(sessions, self._fetch, lambda: self.provider)
-
-    def _fetch(self, _: PullRequestRef) -> PullRequest:
-        if self.fetch_error:
-            raise self.fetch_error
-        return self.pr
-
-    def ai_will_answer(self, *answers: str | Exception) -> None:
-        self.provider = ScriptedProvider(answers)
-
-
-@pytest.fixture
-def world(session_factory: Sessions) -> World:
-    return World(session_factory)
-
-
-@pytest.fixture
-def client(world: World) -> Iterator[TestClient]:
-    with TestClient(create_app(world.service)) as test_client:
-        yield test_client
+from tests.factories import ai_answer, candidate_data
+from tests.integration.conftest import URL, World
 
 
 def start(client: TestClient, **body: object) -> dict[str, object]:

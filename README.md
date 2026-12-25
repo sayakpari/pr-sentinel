@@ -1,30 +1,99 @@
 # PR Sentinel
 
-PR Sentinel will review Python GitHub pull requests with AI and tie each finding to a real changed line.
+PR Sentinel reviews Python pull requests on GitHub with AI. It looks for bugs and security problems,
+and it checks every AI finding against the real diff before showing it.
 
-**Status:** early development. Only the server setup and a health check exist today. See
-[docs/PROGRESS.md](docs/PROGRESS.md).
+**The problem:** AI reviewers sometimes invent files, code or line numbers. PR Sentinel makes the model
+quote the code it means, searches the real diff for that quote, and rejects the finding if the quote is
+not there.
+
+**Demo:** not deployed yet. **Accuracy:** not measured yet. See [Benchmark](#benchmark).
+
+![The start page](docs/images/home.png)
+![A finished review, made with the fake AI](docs/images/review.png)
+
+The screenshots use the fake AI provider. They show the interface, not the quality of a real review.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U[Web page or API] --> F[Fetch PR from GitHub]
+    F --> Q[(Save review as queued)]
+    Q --> P[Parse diff]
+    P --> S[Split into chunks]
+    S --> A[AI reviewer, or two agents in parallel]
+    A --> V[Validate evidence and lines]
+    V --> D[Merge duplicates]
+    D --> R[(Save findings)]
+    R --> U
+```
+
+- **Line numbers** come only from our diff parser, never from the AI.
+- **Pull request content is untrusted.** The model gets no tools, and code from a pull request is never
+  executed.
+- **Failures are visible.** If one part fails, the review is marked `partial` and keeps the rest.
+- **Costs are limited.** A review that could go over the daily limit is refused before any AI call.
+
+Why things are built this way: [docs/adr](docs/adr). A simple explanation of each part:
+[docs/LEARN.md](docs/LEARN.md).
 
 ## Setup (Windows PowerShell)
 
-You need Git and [uv](https://docs.astral.sh/uv/). uv downloads Python 3.12 if it is missing.
-Run these commands from the project folder.
+You need Git and [uv](https://docs.astral.sh/uv/). uv downloads Python 3.12 if it is missing. Run these
+commands from the project folder. No API key is needed, because the fake AI is the default.
 
 ```powershell
 Copy-Item .env.example .env
 cd backend
 uv sync --locked --extra dev
 uv run --no-sync python -m alembic upgrade head
-uv run --no-sync python -m uvicorn app.main:app --reload
+uv run --no-sync python -m uvicorn app.main:app
 ```
 
-Then open <http://127.0.0.1:8000/health>. The API docs are at <http://127.0.0.1:8000/docs>.
+Open <http://127.0.0.1:8000>. The API documentation is at <http://127.0.0.1:8000/docs>.
+
+For real reviews, set the provider and your key in `.env`. **Real reviews cost money.** See
+[docs/NEEDS_ME.md](docs/NEEDS_ME.md).
+
+### API
+
+| Request | Result |
+|---|---|
+| `POST /api/v1/reviews` with `{"pull_request_url": "..."}` | 202 and a review ID |
+| `GET /api/v1/reviews/{id}` | status, counts, tokens and estimated cost |
+| `GET /api/v1/reviews/{id}/findings` | all findings, including rejected ones with the reason |
+
+The same commit, model and prompt give the same review again. Add `"rerun": true` for a new one.
+
+## Benchmark
+
+The dataset has 28 real bug fixes, used in reverse so that the diff adds the bug, and 10 ordinary
+commits with no known bug. They come from 12 open source Python projects.
+
+| Configuration | Precision | Recall | F1 | Clean PRs with false alarm |
+|---|---|---|---|---|
+| Semgrep | not measured yet | not measured yet | not measured yet | not measured yet |
+| One reviewer, no validator | not measured yet | not measured yet | not measured yet | not measured yet |
+| One reviewer, with validator | not measured yet | not measured yet | not measured yet | not measured yet |
+| Two agents, with validator | not measured yet | not measured yet | not measured yet | not measured yet |
+
+The cases are also not checked by a person yet. A finding counts as correct only if a person agrees that
+it describes the known bug. See [ADR 0004](docs/adr/0004-benchmark-design.md).
+
+```powershell
+cd backend
+uv run --no-sync python ../benchmarks/run.py estimate --split test
+uv run --no-sync python ../benchmarks/run.py run --split test
+```
+
+With the fake AI, `run` is only a practice run. With a real provider it also needs `--yes`, because it
+costs money.
 
 ## Checks
 
-Run these from `backend`:
-
 ```powershell
+cd backend
 uv run --no-sync python -m pytest
 uv run --no-sync python -m ruff check --config pyproject.toml . ../benchmarks
 uv run --no-sync python -m ruff format --config pyproject.toml --check . ../benchmarks
@@ -32,4 +101,18 @@ uv run --no-sync python -m mypy
 ```
 
 The commands use `python -m` because Windows Smart App Control can block unsigned files such as
-`pytest.exe`.
+`pytest.exe`. Tests use fake GitHub and AI answers, so they need no key and cost nothing.
+
+## Limitations
+
+- The reviewer sees only the diff, not the whole project. It can miss bugs that need more context.
+- The validator proves that a finding points at real changed code. It does not prove that the finding
+  is correct.
+- The benchmark is small, reversed fixes are not natural pull requests, and a model may have seen these
+  public bugs in its training.
+- Only public pull requests and `.py` or `.pyi` files are reviewed.
+- One server process only: the rate limit and running reviews are kept in its memory.
+
+## What I learned
+
+To be written by the author after the first real benchmark run.

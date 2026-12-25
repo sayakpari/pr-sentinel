@@ -70,7 +70,8 @@ class ReviewRow(Base):
     input_tokens: Mapped[int] = mapped_column(default=0)
     output_tokens: Mapped[int] = mapped_column(default=0)
     ai_duration_ms: Mapped[int] = mapped_column(default=0)
-    cost_usd: Mapped[float | None]
+    cost_usd: Mapped[float | None]  # set when the review has finished
+    reserved_cost_usd: Mapped[float] = mapped_column(default=0.0)  # highest possible cost
 
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
     finished_at: Mapped[datetime | None] = mapped_column(UtcDateTime)

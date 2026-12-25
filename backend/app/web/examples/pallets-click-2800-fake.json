@@ -1,0 +1,54 @@
+{
+  "review": {
+    "review_id": "5d3a534ddd27420aa2384f6598caf327",
+    "status": "completed",
+    "pr_url": "https://github.com/pallets/click/pull/2800",
+    "pr_title": "Close contexts created during shell completion #2644.",
+    "base_sha": "d8763b93021c416549b5f8b4b5497234619410db",
+    "head_sha": "e7f30b248526c361da64a11660fc67c5e5f2822c",
+    "model": "fake",
+    "prompt_version": "reviewer_v1",
+    "run_number": 1,
+    "finding_counts": {
+      "accepted": 1,
+      "advisory": 0,
+      "rejected": 0
+    },
+    "errors": [],
+    "skipped_files": [
+      {
+        "path": "CHANGES.rst",
+        "reason": "not_python"
+      }
+    ],
+    "unlisted_file_count": 0,
+    "ai_calls": 1,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "ai_duration_ms": 0,
+    "estimated_cost_usd": 0.0,
+    "created_at": "2026-12-25T03:21:31.144963Z",
+    "finished_at": "2026-12-25T03:21:31.193990Z"
+  },
+  "findings": [
+    {
+      "category": "bug",
+      "severity": "info",
+      "title": "Example finding from the fake AI (not a real review)",
+      "file_path": "src/click/core.py",
+      "start_line": 707,
+      "end_line": 707,
+      "explanation": "No AI model looked at this code. The fake provider always points at the first added line, so you can see how the system works.",
+      "evidence": "            Callbacks and context managers registered with :meth:`call_on_close`",
+      "suggested_fix": null,
+      "confidence": 0.0,
+      "finding_id": "8384c89b86f641fe9da69fde6c65a71e",
+      "is_on_changed_line": true,
+      "validation_status": "accepted",
+      "rejection_reason": null,
+      "agent_name": "general",
+      "prompt_version": "reviewer_v1",
+      "code_context": "   704           \"\"\"Exits the application with a given exit code.\n   705   \n   706           .. versionchanged:: 8.2\n       -             Force closing of callbacks registered with\n       -             :meth:`call_on_close` before exiting the CLI.\n   707 +             Callbacks and context managers registered with :meth:`call_on_close`\n   708 +             and :meth:`with_resource` are closed before exiting.\n   709           \"\"\"\n   710           self.close()"
+    }
+  ]
+}

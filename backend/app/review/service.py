@@ -1,8 +1,10 @@
 """Create reviews, run them in the background and read them back."""
 
 import logging
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import datetime, time
 
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
@@ -16,6 +18,7 @@ from app.diff.chunker import render_context
 from app.diff.models import ParsedDiff
 from app.github.models import PullRequest, PullRequestRef
 from app.github.url import parse_pr_url
+from app.review.budget import check_daily_limit, highest_cost_usd
 from app.review.pipeline import ReviewResult, run_review
 from app.review.schemas import Finding, ReviewStatus
 
@@ -45,6 +48,7 @@ class ReviewService:
         provider_factory: Callable[[], AIProvider],
         agents: tuple[Agent, ...] = (GENERAL_REVIEWER,),
         max_parallel_ai_calls: int = 4,
+        daily_ai_limit_usd: float = 0.50,
     ) -> None:
         self._sessions = session_factory
         self._fetch = fetch_pull_request
@@ -52,6 +56,8 @@ class ReviewService:
         self._agents = agents
         self._prompt_version = prompt_versions(agents)
         self._max_parallel_ai_calls = max_parallel_ai_calls
+        self._daily_ai_limit_usd = daily_ai_limit_usd
+        self._create_lock = threading.Lock()
 
     def create(self, url: str, *, rerun: bool = False) -> NewReview:
         ref = parse_pr_url(url)
@@ -60,11 +66,15 @@ class ReviewService:
         # pushes a new commit in the meantime.
         pr = self._fetch(ref)
 
-        with self._sessions() as session:
+        # One at a time. Otherwise two requests could both see room in the budget for one review.
+        with self._create_lock, self._sessions() as session:
             latest = self._find_latest(session, pr, provider.model)
             if latest and not rerun and latest.status != ReviewStatus.FAILED:
                 return NewReview(latest, None)
+            reserved = highest_cost_usd(pr, self._agents, provider.model)
+            check_daily_limit(reserved, _spent_today_usd(session), self._daily_ai_limit_usd)
             review = ReviewRow(
+                reserved_cost_usd=reserved,
                 repository=_repository_key(ref),
                 pr_number=ref.number,
                 pr_url=ref.url,
@@ -150,7 +160,11 @@ class ReviewService:
         except Exception:
             # Without this, an unexpected bug would leave the review "running" for ever.
             logger.exception("Review %s stopped because of an unexpected error", review_id)
-            failed = ReviewResult(ReviewStatus.FAILED, errors=["An unexpected error happened."])
+            failed = ReviewResult(
+                ReviewStatus.FAILED,
+                errors=["An unexpected error happened."],
+                usage=Usage(cost_usd=None),  # unknown, so the daily limit counts the reserve
+            )
             self._save(review_id, failed)
 
     def _set_status(self, review_id: str, status: ReviewStatus) -> None:
@@ -173,6 +187,14 @@ class ReviewService:
                 ]
             _set_usage(review, result.usage)
             review.finished_at = utc_now()
+
+
+def _spent_today_usd(session: Session) -> float:
+    """Finished reviews count with their real cost, all others with their highest possible cost."""
+    midnight = datetime.combine(utc_now().date(), time.min)
+    cost = func.coalesce(ReviewRow.cost_usd, ReviewRow.reserved_cost_usd)
+    query = select(func.coalesce(func.sum(cost), 0.0)).where(ReviewRow.created_at >= midnight)
+    return float(session.scalar(query) or 0.0)
 
 
 def _repository_key(ref: PullRequestRef) -> str:

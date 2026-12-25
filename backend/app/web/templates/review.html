@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ review.pr_title }} | PR Sentinel{% endblock %}
+{% block head %}{% if is_unfinished %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+
+{% macro show(item) %}
+<article class="finding {{ item.severity }}">
+  <h3><span class="severity">{{ item.severity }}</span> {{ item.title }}</h3>
+  <p class="meta">{{ item.category }} · <code>{{ item.file_path }}:{{ item.start_line }}{% if item.end_line != item.start_line %}-{{ item.end_line }}{% endif %}</code> · found by the {{ item.agent_name }} reviewer</p>
+  {% if item.rejection_reason %}<p class="reason">Rejected: {{ item.rejection_reason }}</p>{% endif %}
+  <p class="text">{{ item.explanation }}</p>
+  <pre>{{ item.code_context or item.evidence }}</pre>
+  {% if item.suggested_fix %}<h4>Suggested fix</h4><pre>{{ item.suggested_fix }}</pre>{% endif %}
+</article>
+{% endmacro %}
+
+{% block content %}
+<h1>{{ review.pr_title }}</h1>
+<p class="meta"><a href="{{ review.pr_url }}" rel="noopener noreferrer">{{ review.pr_url }}</a> · commit <code>{{ review.head_sha[:10] }}</code></p>
+
+{% if is_example %}<p class="notice">This is a saved example. No AI call was made to show it.</p>{% endif %}
+{% if review.model == "fake" %}<p class="notice"><strong>Fake AI.</strong> No AI model looked at this code. This is not a real review.</p>{% endif %}
+
+<p>Status: <strong class="status {{ review.status }}">{{ review.status }}</strong>
+  {% if is_unfinished %}This page updates every 3 seconds.{% endif %}</p>
+{% if review.status == "partial" %}<p class="notice">A part of the review failed. The results below are incomplete.</p>{% endif %}
+{% for error in review.errors %}<p class="notice error">{{ error }}</p>{% endfor %}
+
+{% if not is_unfinished %}
+<h2>Findings ({{ groups.accepted | length }})</h2>
+{% for item in groups.accepted %}{{ show(item) }}{% else %}
+<p>{% if review.status == "failed" %}The review failed, so there is no result.{% elif review.ai_calls == 0 %}There was no Python code to review.{% else %}No problems found. That does not prove the code has none.{% endif %}</p>
+{% endfor %}
+
+{% if groups.advisory %}
+<h2>On unchanged lines ({{ groups.advisory | length }})</h2>
+<p>These point at real code that this pull request did not change.</p>
+{% for item in groups.advisory %}{{ show(item) }}{% endfor %}
+{% endif %}
+
+{% if groups.rejected %}
+<details>
+  <summary>Rejected by our checks ({{ groups.rejected | length }})</summary>
+  {% for item in groups.rejected %}{{ show(item) }}{% endfor %}
+</details>
+{% endif %}
+
+{% if review.skipped_files or review.unlisted_file_count %}
+<details>
+  <summary>Files that were not reviewed ({{ review.skipped_files | length + review.unlisted_file_count }})</summary>
+  <ul>{% for file in review.skipped_files %}<li><code>{{ file.path }}</code>: {{ file.reason | replace("_", " ") }}</li>{% endfor %}
+  {% if review.unlisted_file_count %}<li>{{ review.unlisted_file_count }} more files that GitHub did not list</li>{% endif %}</ul>
+</details>
+{% endif %}
+
+<p class="meta">Model {{ review.model }} · prompt {{ review.prompt_version }} · {{ review.ai_calls }} AI calls · {{ review.input_tokens }} input and {{ review.output_tokens }} output tokens · estimated cost {% if review.estimated_cost_usd is none %}unknown{% else %}${{ "%.5f" | format(review.estimated_cost_usd) }}{% endif %}</p>
+{% endif %}
+{% endblock %}

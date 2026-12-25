@@ -10,6 +10,7 @@
 - **Phase 4, validator, database and API:** evidence-based validator, duplicate merging, SQLite with Alembic, three review endpoints, restart handling. 129 tests pass.
 - **Phase 5, benchmark: WAITING FOR ME.** 28 bug cases and 10 clean cases from 12 projects (12 development, 26 test), metrics, runner, reports, Semgrep script and workflow. 226 tests pass. All 476 case lines were compared with the real files on GitHub. No case is checked by a person, and no real run exists. See [NEEDS_ME.md](NEEDS_ME.md), parts 2 to 4.
 - **Phase 6, two agents with LangGraph: WAITING FOR ME.** Security and bug agents run in parallel. Tests cover success, one agent failing, all failing, retry, and the `max_concurrency` limit. 234 tests pass. The comparison with the single reviewer needs the real benchmark run. See [NEEDS_ME.md](NEEDS_ME.md), part 3.
+- **Phase 7, UI, deployment and README: WAITING FOR ME.** Web pages, rate limit, daily spending limit, saved examples, Dockerfile, README, [LEARN.md](LEARN.md) and [CV.md](CV.md). 250 tests pass. Not done: demo link, real example, real benchmark numbers, first Docker build.
 
 ## Decisions
 
@@ -23,6 +24,7 @@
 - The pull request is fetched during the POST request, so a wrong URL fails at once and the background job uses one fixed snapshot.
 - A benchmark match needs a person's decision. See [ADR 0004](adr/0004-benchmark-design.md).
 - The single reviewer stays the default until a real run shows that two agents are better. See [ADR 0005](adr/0005-langgraph-and-agents.md).
+- Each review reserves its highest possible cost before it starts, so the daily limit also works while reviews are running.
 
 ## Known problems
 
@@ -32,11 +34,14 @@
 - The CI workflow has not run yet, because nothing has been pushed to GitHub.
 - `docs/spec.pdf` is not present. The master build prompt is the only specification.
 - GitHub's file list is read up to 1000 files. Any beyond that are counted in `unlisted_file_count`.
-- The prompt has never been tried on a real model.
+- The prompts have never been tried on a real model.
 - Restart handling assumes one server process. Two processes would mark each other's reviews as failed.
 - Two different problems with the same category on the same line are merged as duplicates.
 - Semgrep cannot run on this computer because Smart App Control blocks its engine. A GitHub Actions workflow is ready but has never run.
+- The Dockerfile has never been built, because Docker is not installed. CI builds it after the first push.
+- On a host without a permanent disk, a restart clears the database and with it today's spending count.
+- The rate limit is kept in memory, and behind a proxy it depends on an address that a visitor can fake.
 
 ## Next step
 
-Phase 7: UI, limits, Docker and README.
+Work through [NEEDS_ME.md](NEEDS_ME.md). Part A is complete only when every phase above is no longer waiting. Do not start Part B before the owner asks.

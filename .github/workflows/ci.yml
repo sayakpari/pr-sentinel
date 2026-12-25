@@ -31,3 +31,20 @@ jobs:
         run: uv run --no-sync python -m mypy
       - name: Tests
         run: uv run --no-sync python -m pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build -t pr-sentinel .
+      - name: Start it and call the health check
+        run: |
+          docker run -d --name app -p 8000:8000 pr-sentinel
+          curl --fail --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:8000/health
+          curl --fail --silent --output /dev/null http://127.0.0.1:8000/
+      - if: failure()
+        run: docker logs app

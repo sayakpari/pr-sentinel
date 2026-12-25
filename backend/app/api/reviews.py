@@ -6,6 +6,7 @@ from typing import Annotated, cast
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from pydantic import BaseModel, ConfigDict
 
+from app.core.rate_limit import RateLimiter
 from app.db.models import ReviewRow
 from app.github.models import SkippedFile
 from app.review.schemas import Finding, ReviewStatus, ValidationStatus
@@ -61,7 +62,13 @@ class FindingResponse(Finding):
     code_context: str
 
 
-@router.post("", status_code=202)
+def limit_requests(request: Request) -> None:
+    """Every start counts, because even a repeated one uses our GitHub request limit."""
+    visitor = request.client.host if request.client else "unknown"
+    cast(RateLimiter, request.app.state.rate_limiter).check(visitor)
+
+
+@router.post("", status_code=202, dependencies=[Depends(limit_requests)])
 def create_review(
     body: CreateReviewRequest, service: Service, background_tasks: BackgroundTasks
 ) -> CreateReviewResponse:
@@ -78,7 +85,7 @@ def create_review(
 
 @router.get("/{review_id}")
 def get_review(review_id: str, service: Service) -> ReviewResponse:
-    return _to_response(service.get(review_id), service.count_findings(review_id))
+    return read_review(service, review_id)
 
 
 @router.get("/{review_id}/findings")
@@ -86,12 +93,16 @@ def get_findings(
     review_id: str, service: Service, status: ValidationStatus | None = None
 ) -> list[FindingResponse]:
     """All findings, including rejected ones with their reason. Filter with `status`."""
-    rows = service.get_findings(review_id)
-    return [
-        FindingResponse.model_validate(row)
-        for row in rows
-        if status is None or row.validation_status == status
-    ]
+    findings = read_findings(service, review_id)
+    return [item for item in findings if status is None or item.validation_status == status]
+
+
+def read_review(service: ReviewService, review_id: str) -> ReviewResponse:
+    return _to_response(service.get(review_id), service.count_findings(review_id))
+
+
+def read_findings(service: ReviewService, review_id: str) -> list[FindingResponse]:
+    return [FindingResponse.model_validate(row) for row in service.get_findings(review_id)]
 
 
 def _to_response(row: ReviewRow, counts: dict[str, int]) -> ReviewResponse:

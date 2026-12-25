@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     # "single" is one general reviewer. "multi" is a security agent and a bug agent in parallel.
     review_mode: Literal["single", "multi"] = "single"
     max_parallel_ai_calls: int = Field(default=4, ge=1, le=20)
+    # Reviews that could go over this amount per day (UTC) are refused before any AI call.
+    daily_ai_limit_usd: float = Field(default=0.50, ge=0)
+    reviews_per_hour: int = Field(default=10, ge=1)
     ai_model: str = "claude-haiku-5-5"
     anthropic_api_key: SecretStr | None = None
 

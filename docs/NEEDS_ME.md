@@ -93,3 +93,56 @@ Actions workflow runs it instead. That workflow has never run yet.
 4. Choose **Semgrep benchmark**, then **Run workflow**, once for each split you need.
 5. Copy the JSON from the last step of the log into a new file in `benchmarks/results/`, then run the
    `report` command from part 3 on it.
+
+## 5. Decide between one reviewer and two agents (Phase 6)
+
+The benchmark in part 3 runs both. Compare `one reviewer, with validator` with
+`two agents, with validator`: quality, seconds per review and cost per review. If two agents are clearly
+better, set `PR_SENTINEL_REVIEW_MODE=multi`. Write the result in
+`docs/adr/0005-langgraph-and-agents.md`, also if two agents are worse.
+
+## 6. Put the demo online (Phase 7)
+
+The Dockerfile was never built on this computer, because Docker is not installed. The CI workflow builds
+and starts it after your first push. Check that the **docker** job is green before you deploy.
+
+Prices read on 2026-12-25 from search summaries of the official pages. Check them again before you pay.
+
+| Host | Cost | Good to know |
+|---|---|---|
+| [Render](https://render.com/pricing), free | 0 | Sleeps after 15 minutes, then needs about a minute to wake up. Saved reviews are lost at every sleep. |
+| Render, paid | from 7 dollars a month, plus 0.25 per GB of disk | Does not sleep. A disk keeps the reviews. |
+| [Fly.io](https://fly.io/pricing/), 512 MB | about 3.69 dollars a month, plus 0.15 per GB of volume | A volume keeps the reviews. |
+| Hugging Face Spaces with Docker | needs a paid subscription now | Not a good fit. |
+
+**My recommendation:** start with Render free. The saved examples always work, which is enough for a CV
+link. One warning: on the free plan the spending count is also lost at every sleep, because it is in the
+same database. **Also set a hard monthly limit in your AI provider's account.**
+
+Steps for Render:
+
+1. Do part 4 first, so that the code is on GitHub.
+2. Create an account on <https://render.com>, choose **New**, **Web Service**, and connect the repository.
+   Render finds the `Dockerfile`.
+3. Choose the **Free** plan and set the health check path to `/health`.
+4. Type the environment variables in Render yourself: `PR_SENTINEL_AI_PROVIDER`,
+   `PR_SENTINEL_AI_MODEL`, `PR_SENTINEL_ANTHROPIC_API_KEY`, `PR_SENTINEL_DAILY_AI_LIMIT_USD`, and
+   `FORWARDED_ALLOW_IPS=*`. The last one lets the rate limit see the visitor's address instead of
+   Render's. A visitor can fake that address, so the daily limit is the real protection.
+   For a demo with no AI cost at all, leave the provider out: it then uses the fake AI.
+5. Open the page and test it, then put the link in the README.
+
+## 7. Add a real example review (Phase 7)
+
+The only saved example was made with the fake AI and says so. After part 1 works:
+
+1. Start the server, review a small public pull request, and copy the review ID from the address.
+2. `uv run --no-sync python -m app.cli export REVIEW_ID`
+3. Read the new file in `backend/app/web/examples/` before you commit it. It will be public.
+4. Take new screenshots for `docs/images/`.
+
+## 8. Finish the README and your CV
+
+1. Fill in the benchmark table and the demo link.
+2. Write "What I learned" in your own words.
+3. Use [CV.md](CV.md), and answer the questions there and in [LEARN.md](LEARN.md) aloud.

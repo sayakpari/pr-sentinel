@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Review a Python pull request</h1>
+<p>An AI model looks for bugs and security problems. Every finding is then checked against the real diff, so invented files and code are rejected.</p>
+
+{% if uses_fake_ai %}
+<p class="notice"><strong>Fake AI mode.</strong> No AI model is connected. Reviews return one example finding.</p>
+{% endif %}
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+
+<form action="/reviews" method="post">
+  <label for="url">Public GitHub pull request</label>
+  <div class="row">
+    <input id="url" name="pull_request_url" type="url" required maxlength="500" value="{{ url }}"
+           placeholder="https://github.com/owner/repo/pull/123">
+    <button type="submit">Start review</button>
+  </div>
+</form>
+
+{% if examples %}
+<h2>Saved examples</h2>
+<p>These open at once and make no AI call.</p>
+<ul>
+  {% for name, example in examples.items() %}
+  <li><a href="/examples/{{ name }}">{{ example.review.pr_title }}</a>
+    {% if example.review.model == "fake" %}(made with the fake AI){% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

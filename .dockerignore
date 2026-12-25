@@ -1,0 +1,9 @@
+# Ignore everything, then allow only what the image needs. A secret can never slip in.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/.python-version
+!backend/alembic.ini
+!backend/alembic
+!backend/app
+**/__pycache__
