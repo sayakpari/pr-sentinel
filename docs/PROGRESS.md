@@ -7,6 +7,7 @@
 - **Phase 1, fetch a pull request:** URL check, read-only GitHub client, pagination, limits, skip reasons. 41 tests pass. Real PR fetched: pallets/click#2800.
 - **Phase 2, diff parser and line map:** parser, `is_changed_line`, chunker. 63 tests pass. Added and removed line counts also matched GitHub's own counts for 9 files from 3 real PRs.
 - **Phase 3, first AI reviewer: WAITING FOR ME.** Provider base class with retries, one repair attempt and cost tracking; Anthropic adapter; fake provider; prompt `reviewer_v1`. 87 tests pass with mocked answers. No real AI call has been made. See [NEEDS_ME.md](NEEDS_ME.md), part 1.
+- **Phase 4, validator, database and API:** evidence-based validator, duplicate merging, SQLite with Alembic, three review endpoints, restart handling. 129 tests pass.
 
 ## Decisions
 
@@ -16,6 +17,8 @@
 - On 2026-12-25 the plan changed: Phases 1-7 are built in one go, and Claude also writes the parser, validator and metrics.
 - Only .py and .pyi files are reviewed. Every other file is recorded as skipped, with a reason.
 - Anthropic is a provisional provider choice until the owner decides.
+- Line numbers come from the quoted evidence, not from the AI. See [ADR 0003](adr/0003-evidence-decides-the-line-number.md).
+- The pull request is fetched during the POST request, so a wrong URL fails at once and the background job uses one fixed snapshot.
 
 ## Known problems
 
@@ -26,7 +29,9 @@
 - `docs/spec.pdf` is not present. The master build prompt is the only specification.
 - GitHub's file list is read up to 1000 files. Any beyond that are counted in `unlisted_file_count`.
 - The prompt has never been tried on a real model.
+- Restart handling assumes one server process. Two processes would mark each other's reviews as failed.
+- Two different problems with the same category on the same line are merged as duplicates.
 
 ## Next step
 
-Phase 4: validator, database and API.
+Phase 5: benchmark.

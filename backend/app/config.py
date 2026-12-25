@@ -23,6 +23,8 @@ class Settings(BaseSettings):
 
     environment: Literal["development", "test", "production"] = "development"
 
+    database_url: str = f"sqlite:///{(PROJECT_ROOT / 'backend' / 'pr_sentinel.db').as_posix()}"
+
     # SecretStr hides the value if the settings are ever printed or logged.
     github_token: SecretStr | None = None
     max_files: int = Field(default=50, ge=1, le=300)

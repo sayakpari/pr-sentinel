@@ -1,14 +1,52 @@
 """Application entry point."""
 
-from fastapi import FastAPI
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
-from app.api import health
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from app.ai.factory import create_provider
+from app.api import health, reviews
+from app.config import Settings, get_settings
+from app.core.errors import AppError
+from app.db.session import make_engine, make_session_factory
+from app.github.client import GitHubClient
+from app.github.models import PullRequest, PullRequestRef
+from app.review.service import ReviewService
 
 
-def create_app() -> FastAPI:
-    """Build the app. A function lets each test have its own fresh copy."""
-    app = FastAPI(title="PR Sentinel", version="0.1.0")
+def create_review_service(settings: Settings) -> ReviewService:
+    def fetch(ref: PullRequestRef) -> PullRequest:
+        with GitHubClient.from_settings(settings) as client:
+            return client.fetch_pull_request(ref)
+
+    return ReviewService(
+        session_factory=make_session_factory(make_engine(settings.database_url)),
+        fetch_pull_request=fetch,
+        provider_factory=lambda: create_provider(settings),
+    )
+
+
+def create_app(review_service: ReviewService | None = None) -> FastAPI:
+    """Build the app. Tests pass their own service, with a temporary database and fake AI."""
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.review_service.fail_interrupted_reviews()
+        yield
+
+    app = FastAPI(title="PR Sentinel", version="0.1.0", lifespan=lifespan)
+    app.state.review_service = review_service or create_review_service(get_settings())
     app.include_router(health.router)
+    app.include_router(reviews.router)
+
+    @app.exception_handler(AppError)
+    async def show_app_error(_: Request, error: AppError) -> JSONResponse:
+        return JSONResponse(
+            {"error": {"code": error.code, "message": error.message}}, status_code=error.http_status
+        )
+
     return app
 
 

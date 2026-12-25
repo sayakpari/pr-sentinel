@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from app.diff.models import DiffLine, Hunk, LineKind, ParsedDiff
+from app.diff.models import DiffLine, FileDiff, Hunk, LineKind, ParsedDiff
 
 _MARKERS = {LineKind.ADDED: "+", LineKind.REMOVED: "-", LineKind.CONTEXT: " "}
 
@@ -65,3 +65,16 @@ def split_into_chunks(diff: ParsedDiff, max_chars: int = 24_000) -> list[Chunk]:
                 size += len(section) + 2
     close_chunk()
     return chunks
+
+
+def render_context(file: FileDiff, start_line: int, end_line: int, around: int = 3) -> str:
+    """Show the diff lines near a finding, for people to read."""
+    first, last = start_line - around, end_line + around
+    shown: list[str] = []
+    for hunk in file.hunks:
+        position = 0  # a removed line uses the position of the line before it
+        for line in hunk.lines:
+            position = line.new_line if line.new_line is not None else position
+            if first <= position <= last:
+                shown.append(render_line(line))
+    return "\n".join(shown)

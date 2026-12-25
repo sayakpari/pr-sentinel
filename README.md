@@ -14,6 +14,7 @@ Run these commands from the project folder.
 Copy-Item .env.example .env
 cd backend
 uv sync --locked --extra dev
+uv run --no-sync python -m alembic upgrade head
 uv run --no-sync python -m uvicorn app.main:app --reload
 ```
 
