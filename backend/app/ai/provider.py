@@ -9,15 +9,20 @@ import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 
 from pydantic import BaseModel, ValidationError
 
+from app.ai.pacing import Pacer
 from app.ai.pricing import estimate_cost_usd
 
 
 @dataclass(frozen=True, slots=True)
 class Usage:
-    """What one or more AI calls used. `cost_usd` is None when we do not know the price."""
+    """What one or more AI calls used, with the cost at paid prices.
+
+    `cost_usd` is None when we do not know it. It is never 0 just because a free tier was used.
+    """
 
     calls: int = 0
     input_tokens: int = 0
@@ -38,11 +43,11 @@ class Usage:
 
 @dataclass(frozen=True, slots=True)
 class Completion:
-    """One raw answer from a model."""
+    """One raw answer from a model. Tokens are None if the provider did not report them."""
 
     text: str
-    input_tokens: int
-    output_tokens: int
+    input_tokens: int | None
+    output_tokens: int | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,7 +73,7 @@ class TransientAIError(AIError):
 
 
 class PermanentAIError(AIError):
-    """A wrong key, a refusal or a bad request: trying again would not help.
+    """A refusal or a cut-off answer: trying again would not help.
 
     `completion` is set when the model did answer, because that answer still costs money.
     """
@@ -78,11 +83,23 @@ class PermanentAIError(AIError):
         self.completion = completion
 
 
+class RequestRefusedError(PermanentAIError):
+    """The request itself was refused: wrong key, wrong model name, no credit or a bad format.
+
+    It says nothing about the reviewed code, so every other request would probably fail too.
+    """
+
+
+class DailyQuotaError(PermanentAIError):
+    """The limit for today is used up. It works again tomorrow."""
+
+
 class InvalidOutputError(AIError):
     """The answer did not match the schema, even after one repair attempt."""
 
 
-MAX_WAIT_SECONDS = 30.0
+# Room for the model's own thinking plus the JSON answer.
+MAX_OUTPUT_TOKENS = 16_000
 
 
 class AIProvider(ABC):
@@ -93,10 +110,18 @@ class AIProvider(ABC):
         model: str,
         *,
         max_attempts: int = 3,
+        first_wait_seconds: float = 1.0,
+        max_wait_seconds: float = 30.0,
+        pacer: Pacer | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self.model = model
+        # Set this to use the prices of one fixed day. Otherwise each call uses today's price.
+        self.price_date: date | None = None
         self._max_attempts = max_attempts
+        self._first_wait_seconds = first_wait_seconds
+        self._max_wait_seconds = max_wait_seconds
+        self._pacer = pacer
         self._sleep = sleep
 
     @abstractmethod
@@ -135,7 +160,9 @@ class AIProvider(ABC):
     ) -> tuple[Completion, Usage]:
         usage = Usage()
         for attempt in range(1, self._max_attempts + 1):
-            started = time.monotonic()
+            if self._pacer:
+                self._pacer.wait()
+            started = time.monotonic()  # after the wait, so that only the AI is measured
             try:
                 completion = self._complete(system_prompt, user_content, output_schema)
             except AIError as error:
@@ -144,7 +171,7 @@ class AIProvider(ABC):
                 if not isinstance(error, TransientAIError) or attempt == self._max_attempts:
                     error.usage = usage
                     raise
-                self._sleep(_wait_seconds(attempt, error.retry_after_seconds))
+                self._sleep(self._wait_seconds(attempt, error.retry_after_seconds))
             else:
                 return completion, usage + self._usage(started, completion)
         raise AssertionError("unreachable")
@@ -152,21 +179,24 @@ class AIProvider(ABC):
     def _usage(self, started: float, completion: Completion | None) -> Usage:
         tokens_in = completion.input_tokens if completion else 0
         tokens_out = completion.output_tokens if completion else 0
+        cost = None
+        if tokens_in is not None and tokens_out is not None:
+            cost = estimate_cost_usd(self.model, tokens_in, tokens_out, self.price_date)
         return Usage(
             calls=1,
-            input_tokens=tokens_in,
-            output_tokens=tokens_out,
+            input_tokens=tokens_in or 0,
+            output_tokens=tokens_out or 0,
             duration_ms=round((time.monotonic() - started) * 1000),
-            cost_usd=estimate_cost_usd(self.model, tokens_in, tokens_out),
+            cost_usd=cost,
         )
 
-
-def _wait_seconds(attempt: int, retry_after: float | None) -> float:
-    """Wait longer after each failure. The random part stops many clients retrying together."""
-    if retry_after is not None:
-        return min(max(retry_after, 0.0), MAX_WAIT_SECONDS)
-    backoff = float(2 ** (attempt - 1))
-    return min(backoff + random.uniform(0, 1), MAX_WAIT_SECONDS)  # noqa: S311 - not for security
+    def _wait_seconds(self, attempt: int, retry_after: float | None) -> float:
+        """Wait longer after each failure. The random part stops many clients retrying together."""
+        if retry_after is not None:
+            return min(max(retry_after, 0.0), self._max_wait_seconds)
+        backoff = self._first_wait_seconds * 2 ** (attempt - 1)
+        jitter = random.uniform(0, 1)  # noqa: S311 - not for security
+        return min(backoff + jitter, self._max_wait_seconds)
 
 
 def _repair_note(error: ValidationError) -> str:

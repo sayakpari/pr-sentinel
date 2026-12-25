@@ -53,7 +53,9 @@ uv run --no-sync python -m uvicorn app.main:app
 
 Open <http://127.0.0.1:8000>. The API documentation is at <http://127.0.0.1:8000/docs>.
 
-For real reviews, set the provider and your key in `.env`. **Real reviews cost money.** See
+For real reviews, set the provider and your key in `.env`. A Gemini key without billing
+is free but has request limits, and Google may use what you send to improve its products. **With
+billing, or with Anthropic, real reviews cost money.** See
 [docs/NEEDS_ME.md](docs/NEEDS_ME.md).
 
 ### API
@@ -61,7 +63,7 @@ For real reviews, set the provider and your key in `.env`. **Real reviews cost m
 | Request | Result |
 |---|---|
 | `POST /api/v1/reviews` with `{"pull_request_url": "..."}` | 202 and a review ID |
-| `GET /api/v1/reviews/{id}` | status, counts, tokens and estimated cost |
+| `GET /api/v1/reviews/{id}` | status, counts, tokens and estimated cost at paid prices |
 | `GET /api/v1/reviews/{id}/findings` | all findings, including rejected ones with the reason |
 
 The same commit, model and prompt give the same review again. Add `"rerun": true` for a new one.
@@ -88,7 +90,8 @@ uv run --no-sync python ../benchmarks/run.py run --split test
 ```
 
 With the fake AI, `run` is only a practice run. With a real provider it also needs `--yes`, because it
-costs money.
+makes real AI calls. If a rate limit stops it, run the same command later and it continues. Reports
+always show the cost at paid prices, never zero because of a free tier.
 
 ## Checks
 

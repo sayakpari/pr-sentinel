@@ -2,46 +2,53 @@
 
 Work through this list from the top. Nothing here is needed to run the project with the fake AI.
 
-## 1. Choose an AI provider and add a key (Phase 3)
+## 1. Add your Gemini key (Phase 3)
 
-The adapter is written for **Anthropic** as a provisional choice, because its documentation could be
-checked fully during the build. You can still choose another one: only
-`backend/app/ai/anthropic_provider.py`, the factory and the price table would change.
+You chose **Gemini on the free tier**. The model is `gemini-3.8-flash`: Google's newest stable Flash
+model, with a free tier and structured output. The adapter is tested with mocked answers only.
 
-Prices in US dollars per million tokens, read from the official pages on 2026-12-25:
+Paid prices in US dollars per million tokens, from <https://ai.google.dev/gemini-api/docs/pricing>, read
+on 2026-12-25. We use them to show what a run would cost, even when you pay nothing:
 
-| Provider | Model | Input | Output | Free tier |
-|---|---|---|---|---|
-| Anthropic | Claude Haiku 5.5 | 0.10 | 0.50 | No. Smallest credit purchase is 5 dollars. |
-| Anthropic | Claude Sonnet 5.6 | 2.00 | 10.00 | No |
-| Anthropic | Claude Opus 5.6 | 4.00 | 20.00 | No |
-| Google | Gemini 3.8 Flash | 0.75 (1.50 from 2027-01-01) | 3.75 (7.50 from 2027-01-01) | Yes, with request limits |
-| OpenAI | gpt-5.6-luna | 0.20 | 1.20 | Not checked |
+| Until | Input | Output, with thinking |
+|---|---|---|
+| 2026-12-31 | 0.75 | 3.75 |
+| from 2027-01-01 | 1.50 | 7.50 |
 
-The Haiku price is for prompts up to 100,000 tokens. The Google and OpenAI numbers came from a search
-summary that showed conflicting copies of some prices, so check
-<https://ai.google.dev/gemini-api/docs/pricing> and <https://developers.openai.com/api/docs/pricing>
-before you rely on them. Anthropic: <https://platform.claude.com/docs/en/about-claude/pricing>.
+Good to know before you start:
 
-To use Anthropic:
+- **On the free tier, Google may use what you send to improve its products.** Review only public code.
+- Google does not publish the free limits of this model. You see yours at
+  <https://aistudio.google.com/rate-limit>.
+- The daily limit resets at midnight Pacific time. Limits belong to the project, so a second key in the
+  same project does not help.
 
-1. Create a key at <https://platform.claude.com/> and buy credits.
-2. Open `.env` in the project folder yourself and set these lines. Do not paste the key in chat.
+Steps:
+
+1. Create a key at <https://aistudio.google.com/apikey>. **Do not turn on billing for its project**, or
+   the calls cost real money.
+2. Open the rate limit page above and write down the requests per minute and per day for Gemini 3.8 Flash.
+3. In the project folder, copy the example file if you have no `.env` yet: `Copy-Item .env.example .env`
+4. Open `.env` yourself and set these lines. Do not paste the key in chat.
 
    ```text
-   PR_SENTINEL_AI_PROVIDER=anthropic
-   PR_SENTINEL_AI_MODEL=claude-haiku-5-5
-   PR_SENTINEL_ANTHROPIC_API_KEY=your key
+   PR_SENTINEL_AI_PROVIDER=gemini
+   PR_SENTINEL_AI_MODEL=gemini-3.8-flash
+   PR_SENTINEL_GEMINI_API_KEY=your key
+   PR_SENTINEL_GEMINI_REQUESTS_PER_MINUTE=your limit per minute
    ```
 
-3. Finish the Phase 3 check with one small real review. **This makes a paid call.**
+5. Finish the Phase 3 check with one small real review. **This makes a real AI call.**
 
    ```powershell
    cd backend
    uv run --no-sync python -m app.cli review https://github.com/pallets/click/pull/2800
    ```
 
-   The last line prints the tokens and the estimated cost.
+   The last line prints the tokens and the cost at paid prices.
+
+The Anthropic adapter still works. For it, set `PR_SENTINEL_AI_PROVIDER=anthropic`,
+`PR_SENTINEL_AI_MODEL=claude-haiku-5-5` and `PR_SENTINEL_ANTHROPIC_API_KEY`. It has no free tier.
 
 ## 2. Check the 38 benchmark cases by hand (Phase 5)
 
@@ -58,12 +65,21 @@ the answer away? If a case is wrong, tell me its name and I will fix or remove i
 
 ## 3. Run the real benchmark (Phases 5 and 6)
 
-**The `run` command makes paid calls.** It needs part 1. See the estimated price first, for free:
+**The `run` command makes real AI calls.** It needs part 1. See the number of calls and the estimated
+price first, without any call:
 
 ```powershell
 cd backend
 uv run --no-sync python ../benchmarks/run.py estimate --split all
 ```
+
+With `gemini-3.8-flash` this is at least 36 calls for the development cases and 78 for the test cases.
+Retries and repairs add more. At paid prices they would cost about 0.39 and 0.84 US dollars, or twice
+that from 2027-01-01.
+
+**If the daily limit stops the run, nothing finished is lost.** Run the same command again the next day
+and it continues. Do not change prompts or cases in between: the program then refuses to continue,
+because the results would not be comparable. `--restart` deletes the saved progress and starts again.
 
 1. Improve prompts only with the development cases:
    `uv run --no-sync python ../benchmarks/run.py run --split development --yes`
@@ -126,7 +142,8 @@ Steps for Render:
    Render finds the `Dockerfile`.
 3. Choose the **Free** plan and set the health check path to `/health`.
 4. Type the environment variables in Render yourself: `PR_SENTINEL_AI_PROVIDER`,
-   `PR_SENTINEL_AI_MODEL`, `PR_SENTINEL_ANTHROPIC_API_KEY`, `PR_SENTINEL_DAILY_AI_LIMIT_USD`, and
+   `PR_SENTINEL_AI_MODEL`, `PR_SENTINEL_GEMINI_API_KEY`, `PR_SENTINEL_GEMINI_REQUESTS_PER_MINUTE`,
+   `PR_SENTINEL_DAILY_AI_LIMIT_USD`, and
    `FORWARDED_ALLOW_IPS=*`. The last one lets the rate limit see the visitor's address instead of
    Render's. A visitor can fake that address, so the daily limit is the real protection.
    For a demo with no AI cost at all, leave the provider out: it then uses the fake AI.

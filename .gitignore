@@ -23,6 +23,7 @@ htmlcov/
 Thumbs.db
 .DS_Store
 
-# Benchmark runs with the fake AI, and downloaded source files
+# Benchmark runs with the fake AI, unfinished runs, and downloaded source files
 benchmarks/.practice/
+benchmarks/.progress/
 benchmarks/.semgrep-files/

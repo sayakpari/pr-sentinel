@@ -33,6 +33,7 @@ class ReviewResult:
     candidates: list[FindingCandidate] = field(default_factory=list)
     skipped_files: list[SkippedFile] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    ai_errors: list[AIError] = field(default_factory=list)  # the same errors, for our own code
     usage: Usage = field(default_factory=Usage)
     diff: ParsedDiff = ParsedDiff(())
 
@@ -54,7 +55,7 @@ class AgentAnswer:
     agent: Agent
     candidates: list[FindingCandidate]
     usage: Usage
-    error: str | None = None
+    error: AIError | None = None
 
 
 class ReviewState(TypedDict, total=False):
@@ -106,7 +107,7 @@ def run_agent(state: AgentTask, runtime: Runtime[ReviewContext]) -> ReviewState:
     try:
         answer = review_chunk(runtime.context.provider, agent, state["title"], state["chunk"])
     except AIError as error:
-        return {"answers": [AgentAnswer(agent, [], error.usage, f"{agent.name}: {error}")]}
+        return {"answers": [AgentAnswer(agent, [], error.usage, error)]}
     return {"answers": [AgentAnswer(agent, answer.output.findings, answer.usage)]}
 
 
@@ -131,13 +132,14 @@ def remove_duplicates(state: ReviewState) -> ReviewState:
 
 def save(state: ReviewState, runtime: Runtime[ReviewContext]) -> ReviewState:
     answers = state["answers"]
-    errors = [answer.error for answer in answers if answer.error is not None]
+    failed = [(answer.agent, answer.error) for answer in answers if answer.error is not None]
     result = ReviewResult(
-        status=_final_status(len(answers), len(errors)),
+        status=_final_status(len(answers), len(failed)),
         findings=state["findings"],
         candidates=[candidate for answer in answers for candidate in answer.candidates],
         skipped_files=state["skipped_files"],
-        errors=errors,
+        errors=[f"{agent.name}: {error}" for agent, error in failed],
+        ai_errors=[error for _, error in failed],
         usage=sum((answer.usage for answer in answers), Usage()),
         diff=state["diff"],
     )

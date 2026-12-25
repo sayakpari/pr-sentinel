@@ -56,7 +56,7 @@ def test_unreadable_patch_is_skipped_not_guessed() -> None:
 
 
 def test_real_provider_needs_a_key() -> None:
-    settings = Settings(_env_file=None, ai_provider="anthropic", anthropic_api_key=None)
+    settings = Settings(_env_file=None, ai_provider="anthropic", ai_model="claude-haiku-5-5")
     with pytest.raises(AINotConfiguredError):
         create_provider(settings)
 

@@ -52,6 +52,6 @@
 </details>
 {% endif %}
 
-<p class="meta">Model {{ review.model }} · prompt {{ review.prompt_version }} · {{ review.ai_calls }} AI calls · {{ review.input_tokens }} input and {{ review.output_tokens }} output tokens · estimated cost {% if review.estimated_cost_usd is none %}unknown{% else %}${{ "%.5f" | format(review.estimated_cost_usd) }}{% endif %}</p>
+<p class="meta">Model {{ review.model }} · prompt {{ review.prompt_version }} · {{ review.ai_calls }} AI calls · {{ review.input_tokens }} input and {{ review.output_tokens }} output tokens · estimated cost at paid prices {% if review.estimated_cost_usd is none %}unknown{% else %}${{ "%.5f" | format(review.estimated_cost_usd) }}{% endif %}</p>
 {% endif %}
 {% endblock %}

@@ -1,7 +1,7 @@
 """Estimate the highest possible cost of a review, before any AI call is made."""
 
-from app.ai.anthropic_provider import MAX_OUTPUT_TOKENS
 from app.ai.pricing import estimate_cost_usd
+from app.ai.provider import MAX_OUTPUT_TOKENS
 from app.ai.reviewer import Agent, build_user_content, load_prompt
 from app.core.errors import AppError
 from app.diff.build import build_diff

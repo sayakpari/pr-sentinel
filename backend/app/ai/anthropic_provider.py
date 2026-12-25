@@ -3,10 +3,15 @@
 import anthropic
 from pydantic import BaseModel
 
-from app.ai.provider import AIProvider, Completion, PermanentAIError, TransientAIError
+from app.ai.provider import (
+    MAX_OUTPUT_TOKENS,
+    AIProvider,
+    Completion,
+    PermanentAIError,
+    RequestRefusedError,
+    TransientAIError,
+)
 
-# Room for the model's own thinking plus the JSON answer.
-MAX_OUTPUT_TOKENS = 16_000
 # With "schema_enforcement_failed" the text may be invalid JSON. The caller checks it and
 # makes one repair attempt, so it is handled like a normal answer here.
 _USABLE_STOP_REASONS = {"end_turn", "schema_enforcement_failed"}
@@ -56,7 +61,7 @@ class AnthropicProvider(AIProvider):
                     f"The AI provider is busy (HTTP {status}).", _retry_after(error)
                 ) from error
             # Only the status code: the provider's own message could repeat request details.
-            raise PermanentAIError(
+            raise RequestRefusedError(
                 f"The AI provider refused the request (HTTP {status})."
             ) from error
 

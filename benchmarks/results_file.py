@@ -8,6 +8,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from app.ai.pricing import PRICES, price_on
 from app.diff.build import build_diff
 from app.review.schemas import Finding, FindingCandidate, ValidationStatus
 from benchmarks.metrics import Metrics, ScoredFinding, calculate, is_near_bug, score_case
@@ -28,8 +29,17 @@ class CaseRun(BaseModel):
     ai_calls: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
-    seconds: float = 0.0
-    cost_usd: float | None = 0.0
+    seconds: float = 0.0  # real time, with every wait for a rate limit
+    ai_seconds: float = 0.0  # the time of the AI calls only, added up
+    cost_usd: float | None = 0.0  # at paid prices, also on a free tier
+
+
+class StoppedAttempt(CaseRun):
+    """A review that did not finish because the AI was not available. It is not a result, but its
+    tokens count in the total cost."""
+
+    configuration: str
+    is_outage: bool  # True for a busy AI. False for a used up daily limit or a refused key.
 
 
 class Run(BaseModel):
@@ -41,6 +51,8 @@ class Run(BaseModel):
     line_tolerance: int
     configurations: dict[str, str]  # name -> prompt versions
     runs: dict[str, list[CaseRun]]  # name -> one entry per case
+    settings_hash: str = ""  # changes if a prompt text or the answer format changes
+    stopped: list[StoppedAttempt] = []
 
 
 def load_cases(split: str = "all") -> list[Case]:
@@ -158,6 +170,41 @@ def percent(worst: float | None, best: float | None) -> str:
     return texts[0] if texts[0] == texts[1] else f"{texts[0]} to {texts[1]}"
 
 
+def cost_lines(run: Run) -> list[str]:
+    """Total tokens and cost of the whole run, including reviews that had to be repeated."""
+    day = run.created_at.date()
+    price = price_on(run.model, day)
+    if run.provider in ("fake", SEMGREP) or price is None:
+        return []
+    everything = [*(item for items in run.runs.values() for item in items), *run.stopped]
+    costs = [item.cost_usd for item in everything]
+    known = sum(cost for cost in costs if cost is not None)
+    total = f"{known:.4f} US dollars"
+    if None in costs:
+        total = f"unknown, at least {total}, because the AI did not report all tokens"
+    lines = [
+        "",
+        f"- Whole run: {sum(item.input_tokens for item in everything)} input and "
+        f"{sum(item.output_tokens for item in everything)} output tokens (output includes "
+        "thinking)",
+        f"- Cost at paid prices: {total}",
+        f"- Prices of {day}: {price.input:.2f} for input and {price.output:.2f} for output, in US "
+        "dollars per million tokens. On a free tier you are not charged, but this is what the same "
+        "run would cost.",
+    ]
+    lines += [
+        f"- From {first_day} the price is {later.input:.2f} and {later.output:.2f}."
+        for first_day, later in PRICES[run.model]
+        if first_day > day
+    ]
+    if run.stopped:
+        lines.append(
+            f"- {len(run.stopped)} reviews were stopped and repeated. Their tokens are in the "
+            "whole run, but not in the cost per review."
+        )
+    return lines
+
+
 def write_report(run: Run, cases: list[Case], decisions: dict[str, bool | None]) -> str:
     worst = score_run(run, cases, decisions, accept_undecided=False)
     best = score_run(run, cases, decisions, accept_undecided=True)
@@ -167,6 +214,8 @@ def write_report(run: Run, cases: list[Case], decisions: dict[str, bool | None])
     lines = [f"# Benchmark run {run.created_at:%Y-%m-%d %H:%M} UTC", ""]
     if run.provider == "fake":
         lines += ["**NOT A RESULT: this run used the fake AI provider.**", ""]
+    if any(len(case_runs) < len(used) for case_runs in run.runs.values()):
+        lines += ["**UNFINISHED: some cases are missing, so do not use these numbers.**", ""]
     if unverified or undecided:
         lines += [
             f"**PROVISIONAL.** {unverified} of {len(used)} cases are not checked by a person, and "
@@ -196,16 +245,24 @@ def write_report(run: Run, cases: list[Case], decisions: dict[str, bool | None])
             f"| {item.true_positives} / {item.false_negatives} / {item.false_positives} "
             f"| {item.failed_cases} |"
         )
-    lines += ["", "| Configuration | AI calls | Seconds per review | Cost per review (USD) |"]
-    lines += ["|---|---|---|---|"]
+    lines += ["", "| Configuration | AI calls | Seconds per review | AI seconds per review "]
+    lines[-1] += "| Cost per review (USD, paid prices) |"
+    lines += ["|---|---|---|---|---|"]
     for name, case_runs in run.runs.items():
         count = len(case_runs) or 1
         costs = [item.cost_usd for item in case_runs]
         known = [cost for cost in costs if cost is not None]
         cost = f"{sum(known) / count:.5f}" if len(known) == len(costs) else "unknown"
         seconds = sum(item.seconds for item in case_runs) / count
-        lines.append(f"| {name} | {sum(i.ai_calls for i in case_runs)} | {seconds:.1f} | {cost} |")
+        ai_seconds = sum(item.ai_seconds for item in case_runs) / count
+        lines.append(
+            f"| {name} | {sum(item.ai_calls for item in case_runs)} | {seconds:.1f} "
+            f"| {ai_seconds:.1f} | {cost} |"
+        )
     lines += [
+        "",
+        "`Seconds` includes waiting for rate limits. `AI seconds` adds up the AI calls only.",
+        *cost_lines(run),
         "",
         "## Limits",
         "",

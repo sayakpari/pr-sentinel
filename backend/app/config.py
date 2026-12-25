@@ -31,14 +31,17 @@ class Settings(BaseSettings):
     max_diff_chars: int = Field(default=200_000, ge=1_000, le=1_000_000)
 
     # "fake" costs nothing and never uses the network.
-    ai_provider: Literal["fake", "anthropic"] = "fake"
+    ai_provider: Literal["fake", "gemini", "anthropic"] = "fake"
     # "single" is one general reviewer. "multi" is a security agent and a bug agent in parallel.
     review_mode: Literal["single", "multi"] = "single"
     max_parallel_ai_calls: int = Field(default=4, ge=1, le=20)
     # Reviews that could go over this amount per day (UTC) are refused before any AI call.
     daily_ai_limit_usd: float = Field(default=0.50, ge=0)
     reviews_per_hour: int = Field(default=10, ge=1)
-    ai_model: str = "claude-haiku-5-5"
+    ai_model: str = "gemini-3.8-flash"
+    gemini_api_key: SecretStr | None = None
+    # Google shows the real limit only in your own account. 5 is a careful guess, not a fact.
+    gemini_requests_per_minute: int = Field(default=5, ge=1, le=10_000)
     anthropic_api_key: SecretStr | None = None
 
 

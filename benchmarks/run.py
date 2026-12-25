@@ -2,6 +2,7 @@
 
 python ../benchmarks/run.py estimate --split test     show the expected cost, call nothing
 python ../benchmarks/run.py run --split test --yes    run it with the provider from .env
+                                                      the same command continues a stopped run
 python ../benchmarks/run.py report <results file>     use your decisions and write the report
 """
 
@@ -15,6 +16,7 @@ sys.path[:0] = [str(HERE.parent), str(HERE.parent / "backend")]
 
 from app.ai.factory import create_provider  # noqa: E402
 from app.config import get_settings  # noqa: E402
+from app.core.errors import AppError  # noqa: E402
 from benchmarks.results_file import (  # noqa: E402
     Run,
     decisions_template,
@@ -22,10 +24,16 @@ from benchmarks.results_file import (  # noqa: E402
     read_decisions,
     write_report,
 )
-from benchmarks.runner import estimate, run_benchmark  # noqa: E402
+from benchmarks.runner import (  # noqa: E402
+    BenchmarkStoppedError,
+    ProgressMismatchError,
+    estimate,
+    run_benchmark,
+)
 
 RESULTS = HERE / "results"
 PRACTICE = HERE / ".practice"  # fake runs go here. Git ignores it, so they can never look real.
+PROGRESS = HERE / ".progress"  # unfinished runs. Git ignores it too.
 
 
 def save_report(result_path: Path) -> None:
@@ -50,6 +58,9 @@ def main() -> int:
         command.add_argument("--split", choices=["development", "test", "all"], required=True)
         if name == "run":
             command.add_argument("--yes", action="store_true", help="accept the estimated cost")
+            command.add_argument(
+                "--restart", action="store_true", help="delete the saved progress and start again"
+            )
     commands.add_parser("report").add_argument("results", type=Path)
     args = parser.parse_args()
 
@@ -63,20 +74,39 @@ def main() -> int:
     print(f"{len(cases)} cases, {unverified} not checked by a person yet.")
     calls, cost = estimate(cases, settings.ai_model)
     price = "unknown" if cost is None else f"about {cost:.2f} US dollars"
-    print(f"With {settings.ai_model}: {calls} AI calls, estimated cost {price}.")
+    print(f"With {settings.ai_model}: {calls} AI calls, estimated cost at paid prices {price}.")
     if args.command == "estimate":
         return 0
 
-    provider = create_provider(settings)
+    try:
+        provider = create_provider(settings)
+    except AppError as error:
+        print(error.message)
+        return 1
     if provider.name != "fake" and not args.yes:
-        print("This makes paid AI calls. Add --yes to accept the cost.")
+        print("This makes real AI calls, which cost money unless your key is on a free tier.")
+        print("Add --yes to accept that.")
         return 1
 
-    run = run_benchmark(cases, args.split, provider)
+    progress = PROGRESS / f"{args.split}-{provider.model}.json"
+    if args.restart:
+        progress.unlink(missing_ok=True)
+    elif progress.exists():
+        print("Continuing the saved run.")
+    try:
+        run = run_benchmark(cases, args.split, provider, progress=progress)
+    except ProgressMismatchError as error:
+        print(f"{error} Use --restart to delete the saved run and start again.")
+        return 1
+    except BenchmarkStoppedError as error:
+        print(f"Stopped: {error}")
+        print("Everything finished is saved. Run the same command later to continue.")
+        return 2
     folder = PRACTICE if provider.name == "fake" else RESULTS
     folder.mkdir(exist_ok=True)
     path = folder / f"{run.created_at:%Y%m%d-%H%M%S}-{args.split}-{provider.model}.json"
     path.write_text(run.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
+    progress.unlink(missing_ok=True)  # only now, because the result is safe in its own file
     save_report(path)
     return 0
 
