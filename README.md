@@ -10,9 +10,10 @@ not there.
 **Demo:** not deployed yet. **Accuracy:** not measured yet. See [Benchmark](#benchmark).
 
 ![The start page](docs/images/home.png)
-![A finished review, made with the fake AI](docs/images/review.png)
+![A finished review, with sample data from the fake AI](docs/images/review.png)
 
-The screenshots use the fake AI provider. They show the interface, not the quality of a real review.
+**The findings in the screenshots are sample data from a fake AI.** They show the interface, not the
+quality of a real review.
 
 ## How it works
 
@@ -56,7 +57,7 @@ Open <http://127.0.0.1:8000>. The API documentation is at <http://127.0.0.1:8000
 For real reviews, set the provider and your key in `.env`. A Gemini key without billing
 is free but has request limits, and Google may use what you send to improve its products. **With
 billing, or with Anthropic, real reviews cost money.** See
-[docs/NEEDS_ME.md](docs/NEEDS_ME.md).
+[docs/NEEDS_ME.md](docs/NEEDS_ME.md). To put it online, see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### API
 

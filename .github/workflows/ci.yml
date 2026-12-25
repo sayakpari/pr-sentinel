@@ -43,8 +43,11 @@ jobs:
         run: docker build -t pr-sentinel .
       - name: Start it and call the health check
         run: |
-          docker run -d --name app -p 8000:8000 pr-sentinel
+          docker run -d --name app --memory 512m -p 8000:8000 pr-sentinel # as small as a free host
           curl --fail --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:8000/health
           curl --fail --silent --output /dev/null http://127.0.0.1:8000/
+          curl --fail --silent http://127.0.0.1:8000/examples/pallets-click-2800-fake | grep -q 'Sample data from the fake AI'
+          docker stats --no-stream app
+          docker image ls pr-sentinel
       - if: failure()
         run: docker logs app

@@ -18,7 +18,7 @@
 <p class="meta"><a href="{{ review.pr_url }}" rel="noopener noreferrer">{{ review.pr_url }}</a> · commit <code>{{ review.head_sha[:10] }}</code></p>
 
 {% if is_example %}<p class="notice">This is a saved example. No AI call was made to show it.</p>{% endif %}
-{% if review.model == "fake" %}<p class="notice"><strong>Fake AI.</strong> No AI model looked at this code. This is not a real review.</p>{% endif %}
+{% if review.model == "fake" %}<p class="notice"><strong>Sample data from the fake AI.</strong> No AI model looked at this code. This is not a real review.</p>{% endif %}
 
 <p>Status: <strong class="status {{ review.status }}">{{ review.status }}</strong>
   {% if is_unfinished %}This page updates every 3 seconds.{% endif %}</p>

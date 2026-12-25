@@ -97,6 +97,25 @@ def test_unknown_review_and_example(client: TestClient) -> None:
     assert client.get("/examples/..%2F..%2Fconfig").status_code == 404
 
 
+@pytest.mark.parametrize("path", ["/no/such/page", "/reviews"])  # /reviews only accepts POST
+def test_unknown_address_shows_a_page_but_the_api_answers_json(
+    client: TestClient, path: str
+) -> None:
+    page = client.get(path)
+    api = client.get("/api/v1/nope")
+
+    assert page.status_code == 404
+    assert "There is no such page." in page.text
+    assert 'action="/reviews"' in page.text
+    assert api.status_code == 404
+    assert api.json() == {"detail": "Not Found"}
+
+
+def test_icon_exists(client: TestClient) -> None:
+    assert "/static/favicon.svg" in client.get("/").text
+    assert client.get("/static/favicon.svg").status_code == 200
+
+
 def test_saved_examples_need_no_ai_and_no_database_entry(client: TestClient) -> None:
     examples = load_examples()
 
@@ -105,7 +124,7 @@ def test_saved_examples_need_no_ai_and_no_database_entry(client: TestClient) -> 
         page = client.get(f"/examples/{name}")
         assert page.status_code == 200
         assert "saved example" in page.text
-        assert ("This is not a real review" in page.text) == (example.review.model == "fake")
+        assert ("Sample data from the fake AI" in page.text) == (example.review.model == "fake")
 
 
 def test_rate_limit_covers_the_form_and_the_api_together(world: World) -> None:

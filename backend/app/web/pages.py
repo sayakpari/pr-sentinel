@@ -35,6 +35,11 @@ SECURITY_HEADERS = {
 }
 
 
+class PageNotFoundError(AppError):
+    code = "page_not_found"
+    http_status = 404
+
+
 class Example(BaseModel):
     """A finished review saved as a file, so it can be shown without any AI call."""
 

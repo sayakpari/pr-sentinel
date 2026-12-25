@@ -4,7 +4,7 @@
 <p>An AI model looks for bugs and security problems. Every finding is then checked against the real diff, so invented files and code are rejected.</p>
 
 {% if uses_fake_ai %}
-<p class="notice"><strong>Fake AI mode.</strong> No AI model is connected. Reviews return one example finding.</p>
+<p class="notice"><strong>Fake AI mode.</strong> No AI model is connected. Reviews return one made-up finding as sample data.</p>
 {% endif %}
 {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
 
@@ -23,7 +23,7 @@
 <ul>
   {% for name, example in examples.items() %}
   <li><a href="/examples/{{ name }}">{{ example.review.pr_title }}</a>
-    {% if example.review.model == "fake" %}(made with the fake AI){% endif %}</li>
+    {% if example.review.model == "fake" %}(sample data from the fake AI){% endif %}</li>
   {% endfor %}
 </ul>
 {% endif %}

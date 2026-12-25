@@ -4,8 +4,10 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.exception_handlers import http_exception_handler
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
 
 from app.ai.factory import create_provider
 from app.ai.reviewer import REVIEW_MODES
@@ -58,6 +60,14 @@ def create_app(
         return JSONResponse(
             {"error": {"code": error.code, "message": error.message}}, status_code=error.http_status
         )
+
+    @app.exception_handler(HTTPException)
+    async def show_http_error(request: Request, error: HTTPException) -> Response:
+        """A person gets a page. Programs that call the API still get JSON."""
+        is_page = request.method == "GET" and not request.url.path.startswith("/api/")
+        if is_page and error.status_code in (404, 405):
+            return pages.render_home(request, pages.PageNotFoundError("There is no such page."))
+        return await http_exception_handler(request, error)
 
     return app
 

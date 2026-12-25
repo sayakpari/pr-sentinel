@@ -14,11 +14,13 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 sys
 header { border-bottom: 1px solid var(--line); padding: 0.8rem 1rem; }
 header a { color: inherit; font-weight: 650; text-decoration: none; }
 main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
-h1 { font-size: 1.6rem; line-height: 1.25; overflow-wrap: anywhere; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
 h2 { font-size: 1.2rem; margin-top: 2.2rem; }
 h3 { font-size: 1rem; margin: 0; }
 h4 { font-size: 0.9rem; margin: 1rem 0 0.3rem; }
-a { color: var(--accent); overflow-wrap: anywhere; }
+/* Titles, paths and messages come from outside and can be one very long word. */
+h1, h3, a, li, .notice, .reason { overflow-wrap: anywhere; }
+a { color: var(--accent); }
 code, pre { font: 0.86rem/1.5 ui-monospace, Consolas, monospace; }
 code { overflow-wrap: anywhere; }
 pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0.7rem; overflow-x: auto; margin: 0.6rem 0 0; }
