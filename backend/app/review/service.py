@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.provider import AIProvider, Usage
-from app.ai.reviewer import GENERAL_REVIEWER, Agent
+from app.ai.reviewer import GENERAL_REVIEWER, Agent, prompt_versions
 from app.core.errors import AppError
 from app.db.models import FindingRow, ReviewRow, utc_now
 from app.diff.chunker import render_context
@@ -43,12 +43,15 @@ class ReviewService:
         session_factory: sessionmaker[Session],
         fetch_pull_request: Callable[[PullRequestRef], PullRequest],
         provider_factory: Callable[[], AIProvider],
-        agent: Agent = GENERAL_REVIEWER,
+        agents: tuple[Agent, ...] = (GENERAL_REVIEWER,),
+        max_parallel_ai_calls: int = 4,
     ) -> None:
         self._sessions = session_factory
         self._fetch = fetch_pull_request
         self._make_provider = provider_factory
-        self._agent = agent
+        self._agents = agents
+        self._prompt_version = prompt_versions(agents)
+        self._max_parallel_ai_calls = max_parallel_ai_calls
 
     def create(self, url: str, *, rerun: bool = False) -> NewReview:
         ref = parse_pr_url(url)
@@ -69,7 +72,7 @@ class ReviewService:
                 base_sha=pr.base_sha,
                 head_sha=pr.head_sha,
                 model=provider.model,
-                prompt_version=self._agent.prompt_version,
+                prompt_version=self._prompt_version,
                 run_number=latest.run_number + 1 if latest else 1,
                 status=ReviewStatus.QUEUED,
                 skipped_files=[file.model_dump(mode="json") for file in pr.skipped_files],
@@ -128,7 +131,7 @@ class ReviewService:
                 ReviewRow.pr_number == pr.ref.number,
                 ReviewRow.head_sha == pr.head_sha,
                 ReviewRow.model == model,
-                ReviewRow.prompt_version == self._agent.prompt_version,
+                ReviewRow.prompt_version == self._prompt_version,
             )
             .order_by(ReviewRow.run_number.desc())
             .limit(1)
@@ -137,12 +140,18 @@ class ReviewService:
     def _run(self, review_id: str, pr: PullRequest, provider: AIProvider) -> None:
         self._set_status(review_id, ReviewStatus.RUNNING)
         try:
-            result = run_review(pr, provider, self._agent)
+            run_review(
+                pr,
+                provider,
+                self._agents,
+                save=lambda result: self._save(review_id, result),
+                max_concurrency=self._max_parallel_ai_calls,
+            )
         except Exception:
             # Without this, an unexpected bug would leave the review "running" for ever.
             logger.exception("Review %s stopped because of an unexpected error", review_id)
-            result = ReviewResult(ReviewStatus.FAILED, errors=["An unexpected error happened."])
-        self._save(review_id, result)
+            failed = ReviewResult(ReviewStatus.FAILED, errors=["An unexpected error happened."])
+            self._save(review_id, failed)
 
     def _set_status(self, review_id: str, status: ReviewStatus) -> None:
         with self._sessions.begin() as session:

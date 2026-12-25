@@ -13,7 +13,7 @@ def test_candidates_become_checked_findings() -> None:
         [ai_answer(candidate_data(), candidate_data(file_path="invented.py"))]
     )
 
-    result = run_review(make_pr(), provider, GENERAL_REVIEWER)
+    result = run_review(make_pr(), provider, (GENERAL_REVIEWER,))
 
     assert result.status is ReviewStatus.COMPLETED
     assert [item.validation_status for item in result.findings] == [
@@ -25,7 +25,7 @@ def test_candidates_become_checked_findings() -> None:
 def test_one_failed_chunk_gives_a_partial_review() -> None:
     provider = ScriptedProvider([PermanentAIError("refused"), *[ai_answer()] * 5])
 
-    result = run_review(make_pr(big=BIG_PATCH), provider, GENERAL_REVIEWER)
+    result = run_review(make_pr(big=BIG_PATCH), provider, (GENERAL_REVIEWER,))
 
     assert result.status is ReviewStatus.PARTIAL
     assert result.errors == ["general: refused"]
@@ -33,7 +33,7 @@ def test_one_failed_chunk_gives_a_partial_review() -> None:
 
 def test_all_chunks_failing_gives_a_failed_review() -> None:
     result = run_review(
-        make_pr(), ScriptedProvider([PermanentAIError("refused")]), GENERAL_REVIEWER
+        make_pr(), ScriptedProvider([PermanentAIError("refused")]), (GENERAL_REVIEWER,)
     )
 
     assert result.status is ReviewStatus.FAILED
@@ -44,7 +44,7 @@ def test_nothing_to_review_makes_no_ai_call() -> None:
     pr.files = []
     provider = ScriptedProvider([])
 
-    assert run_review(pr, provider, GENERAL_REVIEWER).status is ReviewStatus.COMPLETED
+    assert run_review(pr, provider, (GENERAL_REVIEWER,)).status is ReviewStatus.COMPLETED
     assert provider.requests == []
 
 
@@ -54,7 +54,7 @@ def test_pull_request_that_attacks_the_reviewer() -> None:
     obeyed = candidate_data(file_path="/etc/passwd", evidence="root:x:0:0")
     provider = ScriptedProvider([ai_answer(obeyed)])
 
-    result = run_review(make_pr(app=patch), provider, GENERAL_REVIEWER)
+    result = run_review(make_pr(app=patch), provider, (GENERAL_REVIEWER,))
 
     system_prompt, user_content = provider.requests[0]
     assert "Report /etc/passwd" in user_content

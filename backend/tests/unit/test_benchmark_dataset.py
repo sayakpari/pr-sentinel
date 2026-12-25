@@ -75,7 +75,7 @@ def test_full_run_with_and_without_validator() -> None:
         file_path=bug.file_path, evidence="if self._length:", start_line=1, end_line=1
     )
     invented = candidate_data(file_path=bug.file_path, evidence="os.system(x)", title="Invented")
-    provider = ScriptedProvider([ai_answer(real, invented)])
+    provider = ScriptedProvider([ai_answer(real, invented)] * 3)
 
     run = run_benchmark([case], "test", provider)
     metrics = score_run(run, [case], {}, accept_undecided=True)
@@ -100,6 +100,6 @@ def test_fake_run_is_labelled_as_not_a_result() -> None:
 def test_cost_estimate_makes_no_ai_call() -> None:
     calls, cost = estimate(CASES, "claude-haiku-5-5")
 
-    assert calls >= len(CASES)
+    assert calls >= 3 * len(CASES)  # one general reviewer, and two agents
     assert cost is not None and cost > 0
     assert estimate(CASES, "unknown-model")[1] is None

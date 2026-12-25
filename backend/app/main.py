@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.ai.factory import create_provider
+from app.ai.reviewer import REVIEW_MODES
 from app.api import health, reviews
 from app.config import Settings, get_settings
 from app.core.errors import AppError
@@ -25,6 +26,8 @@ def create_review_service(settings: Settings) -> ReviewService:
         session_factory=make_session_factory(make_engine(settings.database_url)),
         fetch_pull_request=fetch,
         provider_factory=lambda: create_provider(settings),
+        agents=REVIEW_MODES[settings.review_mode],
+        max_parallel_ai_calls=settings.max_parallel_ai_calls,
     )
 
 

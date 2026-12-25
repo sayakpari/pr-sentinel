@@ -21,6 +21,17 @@ class Agent:
 
 
 GENERAL_REVIEWER = Agent(name="general", prompt_version="reviewer_v1")
+SECURITY_AGENT = Agent(name="security", prompt_version="security_v1")
+BUG_AGENT = Agent(name="bug", prompt_version="bug_v1")
+
+REVIEW_MODES: dict[str, tuple[Agent, ...]] = {
+    "single": (GENERAL_REVIEWER,),
+    "multi": (SECURITY_AGENT, BUG_AGENT),
+}
+
+
+def prompt_versions(agents: tuple[Agent, ...]) -> str:
+    return "+".join(agent.prompt_version for agent in agents)
 
 
 @lru_cache

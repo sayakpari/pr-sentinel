@@ -32,6 +32,9 @@ class Settings(BaseSettings):
 
     # "fake" costs nothing and never uses the network.
     ai_provider: Literal["fake", "anthropic"] = "fake"
+    # "single" is one general reviewer. "multi" is a security agent and a bug agent in parallel.
+    review_mode: Literal["single", "multi"] = "single"
+    max_parallel_ai_calls: int = Field(default=4, ge=1, le=20)
     ai_model: str = "claude-haiku-5-5"
     anthropic_api_key: SecretStr | None = None
 

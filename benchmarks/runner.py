@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 
 from app.ai.pricing import estimate_cost_usd
 from app.ai.provider import AIProvider
-from app.ai.reviewer import GENERAL_REVIEWER, Agent, build_user_content, load_prompt
+from app.ai.reviewer import REVIEW_MODES, Agent, build_user_content, load_prompt, prompt_versions
 from app.diff.build import build_diff
 from app.diff.chunker import split_into_chunks
 from app.github.models import PullRequest
@@ -16,7 +16,10 @@ from benchmarks.metrics import LINE_TOLERANCE
 from benchmarks.models import Case
 from benchmarks.results_file import CaseRun, Run, dataset_version
 
-CONFIGURATIONS: dict[str, tuple[Agent, ...]] = {"one reviewer": (GENERAL_REVIEWER,)}
+CONFIGURATIONS: dict[str, tuple[Agent, ...]] = {
+    "one reviewer": REVIEW_MODES["single"],
+    "two agents": REVIEW_MODES["multi"],
+}
 
 CASES_AT_ONCE = 4
 # Rough guesses for the cost estimate. A run reports the real numbers.
@@ -64,8 +67,8 @@ def run_benchmark(cases: list[Case], split: str, provider: AIProvider) -> Run:
     runs: dict[str, list[CaseRun]] = {}
     for name, agents in CONFIGURATIONS.items():
 
-        def review(pr: PullRequest, agent: Agent = agents[0]) -> ReviewResult:
-            return run_review(pr, provider, agent)
+        def review(pr: PullRequest, agents: tuple[Agent, ...] = agents) -> ReviewResult:
+            return run_review(pr, provider, agents)
 
         with ThreadPoolExecutor(CASES_AT_ONCE) as pool:
             runs[name] = list(pool.map(lambda case, run=review: run_case(case, run), cases))
@@ -76,9 +79,6 @@ def run_benchmark(cases: list[Case], split: str, provider: AIProvider) -> Run:
         provider=provider.name,
         model=provider.model,
         line_tolerance=LINE_TOLERANCE,
-        configurations={
-            name: "+".join(agent.prompt_version for agent in agents)
-            for name, agents in CONFIGURATIONS.items()
-        },
+        configurations={name: prompt_versions(agents) for name, agents in CONFIGURATIONS.items()},
         runs=runs,
     )
