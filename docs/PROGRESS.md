@@ -6,11 +6,13 @@
   workflow.
 - **Phase 1, fetch a pull request:** URL check, read-only GitHub client, pagination, limits, skip reasons. 41 tests pass. Real PR fetched: pallets/click#2800.
 - **Phase 2, diff parser and line map:** parser, `is_changed_line`, chunker. 63 tests pass. Added and removed line counts also matched GitHub's own counts for 9 files from 3 real PRs.
-- **Phase 3, first AI reviewer: WAITING FOR ME.** Provider base class with retries, one repair attempt and cost tracking; Gemini and Anthropic adapters; fake provider; prompt `reviewer_v1`. 87 tests pass with mocked answers. No real AI call has been made. See [NEEDS_ME.md](NEEDS_ME.md), part 1.
+- **Phase 3, first AI reviewer: WAITING FOR ME.** Provider base class with retries, one repair attempt and cost tracking; Gemini and Anthropic adapters; fake provider; prompt `reviewer_v1`. 87 tests pass with mocked answers. No real AI call has been made. See [NEEDS_ME.md](NEEDS_ME.md), part 4, step 1.
 - **Phase 4, validator, database and API:** evidence-based validator, duplicate merging, SQLite with Alembic, three review endpoints, restart handling. 129 tests pass.
-- **Phase 5, benchmark: WAITING FOR ME.** 28 bug cases and 10 clean cases from 12 projects (12 development, 26 test), metrics, runner, reports, Semgrep script and workflow. 226 tests pass. All 476 case lines were compared with the real files on GitHub. No case is checked by a person, and no real run exists. See [NEEDS_ME.md](NEEDS_ME.md), parts 2 to 4.
-- **Phase 6, two agents with LangGraph: WAITING FOR ME.** Security and bug agents run in parallel. Tests cover success, one agent failing, all failing, retry, and the `max_concurrency` limit. 234 tests pass. The comparison with the single reviewer needs the real benchmark run. See [NEEDS_ME.md](NEEDS_ME.md), part 3.
+- **Phase 5, benchmark: WAITING FOR ME.** 28 bug cases and 10 clean cases from 12 projects (12 development, 26 test), metrics, runner, reports, Semgrep script and workflow. 226 tests pass. All 476 case lines were compared with the real files on GitHub. No case is checked by a person, and no real run exists. See [NEEDS_ME.md](NEEDS_ME.md), parts 1, 2 and 4.
+- **Phase 6, two agents with LangGraph: WAITING FOR ME.** Security and bug agents run in parallel. Tests cover success, one agent failing, all failing, retry, and the `max_concurrency` limit. 234 tests pass. The comparison with the single reviewer needs the real benchmark run. See [NEEDS_ME.md](NEEDS_ME.md), part 4, steps 2 and 3.
 - **Phase 7, UI, deployment and README: WAITING FOR ME.** Web pages, rate limit, daily spending limit, saved examples, Dockerfile, README, [LEARN.md](LEARN.md) and [CV.md](CV.md). 250 tests pass. Not done: demo link, real example, real benchmark numbers, first Docker build.
+
+- **Work without a key (2026-12-25):** 285 tests pass. No secret found in the files or in the Git history. The whole app was tested in Edge with the fake AI, on a desktop and at 375 and 320 pixels: running, completed, partial and failed reviews, all finding groups, wrong addresses. Fixed: long titles made the page scroll sideways, unknown addresses showed raw JSON, the page icon was missing. The README commands work in a clean clone. Hosting options and steps are in [DEPLOY.md](DEPLOY.md). **Still waiting:** the push to GitHub, and with it CI, the Docker build and the Semgrep results.
 
 ## Decisions
 
@@ -21,6 +23,7 @@
 - Only .py and .pyi files are reviewed. Every other file is recorded as skipped, with a reason.
 - The owner chose Gemini on the free tier (2026-12-25), with the model `gemini-3.8-flash`. The Anthropic adapter stays as a second option.
 - The Gemini adapter uses the Interactions API, because Google calls the older `generateContent` legacy. It sends `store: false`, so Google does not keep requests for later retrieval.
+- Gemini is connected last. Until then only the fake AI is used, and its output is labelled as sample data.
 - Cost is always counted at paid prices, with thinking tokens as output. One benchmark run uses the prices of its first day, because the Gemini prices double on 2027-01-01.
 - A benchmark run saves its progress after every review. A rate limit, outage or refused key stops it and is never recorded as a result, except when the same case hits an outage three times.
 - Line numbers come from the quoted evidence, not from the AI. See [ADR 0003](adr/0003-evidence-decides-the-line-number.md).
@@ -32,8 +35,8 @@
 ## Known problems
 
 - Windows Smart App Control is on and blocks some unsigned files. It always blocked `pytest.exe`, so
-  run tools with `python -m`. It also blocked a compiled MyPy file once, then allowed it. A new or
-  updated package with compiled files could be blocked in the same way.
+  run tools with `python -m`. It also blocks MyPy's compiled files on some days and allows them on
+  others. CI runs MyPy on Linux, so its result there counts.
 - The CI workflow has not run yet, because nothing has been pushed to GitHub.
 - `docs/spec.pdf` is not present. The master build prompt is the only specification.
 - GitHub's file list is read up to 1000 files. Any beyond that are counted in `unlisted_file_count`.
