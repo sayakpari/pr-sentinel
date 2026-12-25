@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "AI review of Python GitHub pull requests, with findings tied to real changed lines."
 requires-python = "==3.12.*"
 dependencies = [
+    "anthropic>=2.25.0",
     "fastapi>=0.168.4",
     "httpx2>=2.18.2",
     "pydantic>=2.14.4",

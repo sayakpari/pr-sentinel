@@ -6,6 +6,7 @@
   workflow.
 - **Phase 1, fetch a pull request:** URL check, read-only GitHub client, pagination, limits, skip reasons. 41 tests pass. Real PR fetched: pallets/click#2800.
 - **Phase 2, diff parser and line map:** parser, `is_changed_line`, chunker. 63 tests pass. Added and removed line counts also matched GitHub's own counts for 9 files from 3 real PRs.
+- **Phase 3, first AI reviewer: WAITING FOR ME.** Provider base class with retries, one repair attempt and cost tracking; Anthropic adapter; fake provider; prompt `reviewer_v1`. 87 tests pass with mocked answers. No real AI call has been made. See [NEEDS_ME.md](NEEDS_ME.md), part 1.
 
 ## Decisions
 
@@ -14,6 +15,7 @@
 - Our environment variables start with `PR_SENTINEL_`, so they cannot clash with other programs.
 - On 2026-12-25 the plan changed: Phases 1-7 are built in one go, and Claude also writes the parser, validator and metrics.
 - Only .py and .pyi files are reviewed. Every other file is recorded as skipped, with a reason.
+- Anthropic is a provisional provider choice until the owner decides.
 
 ## Known problems
 
@@ -23,7 +25,8 @@
 - The CI workflow has not run yet, because nothing has been pushed to GitHub.
 - `docs/spec.pdf` is not present. The master build prompt is the only specification.
 - GitHub's file list is read up to 1000 files. Any beyond that are counted in `unlisted_file_count`.
+- The prompt has never been tried on a real model.
 
 ## Next step
 
-Phase 3: AI adapter and first reviewer.
+Phase 4: validator, database and API.

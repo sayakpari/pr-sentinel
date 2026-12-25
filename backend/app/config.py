@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     max_files: int = Field(default=50, ge=1, le=300)
     max_diff_chars: int = Field(default=200_000, ge=1_000, le=1_000_000)
 
+    # "fake" costs nothing and never uses the network.
+    ai_provider: Literal["fake", "anthropic"] = "fake"
+    ai_model: str = "claude-haiku-5-5"
+    anthropic_api_key: SecretStr | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

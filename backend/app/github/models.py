@@ -13,6 +13,7 @@ class SkipReason(StrEnum):
     PATCH_NOT_PROVIDED = "patch_not_provided"
     TOO_MANY_FILES = "too_many_files"
     DIFF_TOO_LARGE = "diff_too_large"
+    UNREADABLE_PATCH = "unreadable_patch"
 
 
 class PullRequestRef(BaseModel):
