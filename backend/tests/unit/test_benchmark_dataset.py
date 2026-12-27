@@ -88,6 +88,7 @@ def test_full_run_with_and_without_validator() -> None:
     assert len(decisions_template(run, [case])) == 1
     report = write_report(run, [case], {})
     assert "PROVISIONAL" in report
+    assert "did not independently verify every case" in report
     assert "0% to 100%" in report
 
 

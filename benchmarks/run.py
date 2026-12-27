@@ -71,7 +71,7 @@ def main() -> int:
     settings = get_settings()
     cases = load_cases(args.split)
     unverified = sum(not case.reviewer_verified for case in cases)
-    print(f"{len(cases)} cases, {unverified} not checked by a person yet.")
+    print(f"{len(cases)} cases, {unverified} without a final decision by the author.")
     calls, cost = estimate(cases, settings.ai_model)
     price = "unknown" if cost is None else f"about {cost:.2f} US dollars"
     print(f"With {settings.ai_model}: {calls} AI calls, estimated cost at paid prices {price}.")

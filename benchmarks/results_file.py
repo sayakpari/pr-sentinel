@@ -218,9 +218,9 @@ def write_report(run: Run, cases: list[Case], decisions: dict[str, bool | None])
         lines += ["**UNFINISHED: some cases are missing, so do not use these numbers.**", ""]
     if unverified or undecided:
         lines += [
-            f"**PROVISIONAL.** {unverified} of {len(used)} cases are not checked by a person, and "
-            f"up to {undecided} matches are not decided yet. A range such as `0% to 89%` goes from "
-            "refusing all of them to accepting all of them.",
+            f"**PROVISIONAL.** {unverified} of {len(used)} cases have no final decision by the "
+            f"author, and up to {undecided} matches are not decided yet. A range such as "
+            "`0% to 89%` goes from refusing all of them to accepting all of them.",
             "",
         ]
     lines += [
@@ -266,6 +266,8 @@ def write_report(run: Run, cases: list[Case], decisions: dict[str, bool | None])
         "",
         "## Limits",
         "",
+        "- An AI compared each case with its original commit. The author makes the final decision "
+        "on each case using those notes, and did not independently verify every case.",
         "- The dataset is small, so one case changes the numbers by several points.",
         "- A reversed fix is not a natural pull request. It often removes a check, which can make "
         "the bug easier to notice.",

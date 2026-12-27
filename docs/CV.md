@@ -2,15 +2,19 @@
 
 ## CV bullets
 
-These contain only numbers that are true today. Use the second one only after you have checked the
-benchmark cases. Add precision and recall only after a real run.
+These contain only numbers that are true today. Use the second one only after you have decided on
+all benchmark cases. Add precision and recall only after a real run.
 
 - Built PR Sentinel, a FastAPI service that reviews Python pull requests with AI and accepts a finding
-  only if the code it quotes exists in the real diff. 287 automated tests, strict typing.
+  only if the code it quotes exists in the real diff. 304 automated tests, strict typing.
 - Created a benchmark of 38 cases from 12 open source projects (28 real bug fixes in reverse, 10 clean
   commits) with a written matching rule and separate development and test sets.
 - Designed a LangGraph flow with parallel security and bug agents, a tested concurrency limit, partial
   results when an agent fails, and a daily spending limit that is checked before any AI call.
+
+If someone asks how the benchmark cases were checked, say it as it was: an AI compared every case with its
+original commit, you made the final decision using its notes, and you studied some cases in detail. Do not say
+that you verified all of them yourself. The cases to study are in [LEARN.md](LEARN.md), part 5.
 
 An interviewer may ask how you built it. Say honestly that you used an AI coding assistant, and then show
 that you understand the code.

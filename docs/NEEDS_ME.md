@@ -3,9 +3,9 @@
 Work through this list from the top. Nothing here is needed to run the project with the fake AI. Gemini
 comes last, as you decided.
 
-## 1. Check the 38 benchmark cases by hand (Phase 5)
+## 1. Decide on the 38 benchmark cases (Phase 5)
 
-No case counts as final until you confirm it. This command shows each case with a link to the
+An AI compared every case with its original commit. No case counts as final until you decide on it. This command shows each case with a link to the
 original commit, and saves your answer at once. You can stop with `q` and continue later. The notes in [CASE_NOTES.md](CASE_NOTES.md)
 help you, with the unusual cases at the top.
 

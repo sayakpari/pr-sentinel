@@ -178,3 +178,70 @@ load -> parse -> split -> run_agent (many at once) -> validate -> deduplicate ->
 3. We do not know yet. They cost about twice as much, so one reviewer stays the default until a real
    benchmark run shows a clear advantage.
 </details>
+
+## 5. Ten benchmark cases to study
+
+These ten cover different ideas, are short enough to explain in two minutes, and lead to questions about the
+project itself.
+
+| | Case | Kind | What you learn |
+|---|---|---|---|
+| 1 | [bug-01-aiohttp-forwarded-regex](CASE_NOTES.md#bug-01-aiohttp-forwarded-regex) | Bug | greedy and lazy patterns |
+| 2 | [bug-03-attrs-nested-disabled](CASE_NOTES.md#bug-03-attrs-nested-disabled) | Bug | saving and restoring a setting |
+| 3 | [bug-12-tornado-zero-timeout](CASE_NOTES.md#bug-12-tornado-zero-timeout) | Bug | the difference between `0` and `None` |
+| 4 | [bug-17-werkzeug-multipart-offset](CASE_NOTES.md#bug-17-werkzeug-multipart-offset) | Bug | positions in a slice |
+| 5 | [security-01-sqlparse-output-escape](CASE_NOTES.md#security-01-sqlparse-output-escape) | Security | escaping in the right order |
+| 6 | [security-02-flask-key-order](CASE_NOTES.md#security-02-flask-key-order) | Security | changing a secret key |
+| 7 | [security-05-aiohttp-shared-secure-cookie](CASE_NOTES.md#security-05-aiohttp-shared-secure-cookie) | Security | a bug that is only a deleted check |
+| 8 | [security-09-flask-vary-cookie](CASE_NOTES.md#security-09-flask-vary-cookie) | Security | caches and private pages |
+| 9 | [clean-04-urllib3-parse-url-speed](CASE_NOTES.md#clean-04-urllib3-parse-url-speed) | Clean | a shortcut that must not change results |
+| 10 | [clean-05-werkzeug-mime-accept](CASE_NOTES.md#clean-05-werkzeug-mime-accept) | Clean | what counts as a false alarm |
+
+**How to study one case, about 10 minutes:**
+
+1. Open its file in `benchmarks/cases/` and read only the diff. Say what the change does.
+2. Say what could go wrong, with one example input.
+3. Now read the notes and open the original commit. Compare them with your answer.
+4. Close everything and explain the case aloud in two minutes.
+
+Seven of the ten are test cases. Learn from them, but do not use them for ideas to improve the prompts. The
+development cases here are bug-03, bug-12 and security-09.
+
+**What to say about the checking:** "An AI compared every case with its original commit. I made the final
+decision using its notes, and I studied some cases in detail." Say this only about cases you really studied, and
+never say that you verified all 38 yourself.
+
+**Questions**
+
+1. **bug-01:** why not use `"[^"]*"`, so "everything except a quote"?
+2. **bug-03:** why is the setting restored in `finally`?
+3. **bug-12:** which other values does `if timeout:` treat like "no timeout"?
+4. **bug-17:** why does this bug appear only sometimes?
+5. **security-01:** why must `\` be escaped before the quotes, and not after?
+6. **security-02:** why could this bug stay unnoticed while everything seems to work?
+7. **security-05:** the diff only deletes lines. How can a finding have a line number?
+8. **security-09:** the diff causes several faults. How is it counted if the AI reports only one, or all?
+9. **clean-04:** 3,280 paths gave the same result. Does that prove that the change is safe?
+10. **clean-05:** the AI correctly says that some results change. How is that counted?
+
+<details><summary>Short answers</summary>
+
+1. A quoted value may contain an escaped quote, such as `\"`. That pattern would stop there. The lazy pattern
+   continues until a quote is followed by `;` or the end.
+2. `finally` also runs if the code in the block raises an error. Otherwise the validators could stay off.
+3. `0`, `0.0` and `timedelta(0)`. In general, Python treats zero and everything empty as false.
+4. The position is wrong only if the part does not start at 0, and only while the closing boundary has not
+   arrived yet.
+5. Escaping a quote adds a new `\`. If `\` is escaped afterwards, that new one is doubled too, and the quote
+   is free again.
+6. All keys in the list are accepted when a session is read, so users stay logged in. Only the signature of
+   new sessions is wrong. The old key, which should go away, is still in use.
+7. The deleted line has no number in the new file. The validator uses the nearest line that still exists. See
+   part 2.
+8. Both count as one success, because one case is one known bug. A person must agree that the finding fits the
+   description.
+9. No. It shows the same result for short paths made of three characters. The reason comes from reading the
+   code: without a `.` or `..` part there is nothing to remove.
+10. As a false alarm, because the case has no known bug. That can be unfair, and the report lists it as a
+    limit.
+</details>

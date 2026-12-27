@@ -1,7 +1,9 @@
 # Notes for checking the benchmark cases
 
-**An AI (Claude) wrote these notes on 2026-12-27. They are help, not a decision.** The project author
-decides on each case in `check.py`. The notes cover all 38 cases.
+**An AI (Claude) wrote these notes on 2026-12-27. They are help, not a decision.** The AI compared
+all 38 cases with their original commits. The project author makes the final decision on each case in
+`check.py` using these notes, and studied some cases in detail. The author did not independently verify every
+case.
 
 How the notes were made:
 

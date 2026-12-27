@@ -32,6 +32,7 @@ class Case(BaseModel):
     bug_locations: list[BugLocation]
     pr_title: str = Field(description="Neutral, so it gives no clue.")
     files: list[ChangedFile]
+    # The author's final decision, made with AI notes. It does not mean an independent verification.
     reviewer_verified: bool = False
 
     def as_pull_request(self) -> PullRequest:

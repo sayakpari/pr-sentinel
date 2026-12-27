@@ -83,14 +83,15 @@ commits with no known bug. They come from 12 open source Python projects.
 
 The numbers are for the 26 test cases: 19 with a known bug and 7 clean. **The Semgrep row is provisional.
 It was measured before three test cases were corrected or replaced, and Semgrep runs again when the author
-has checked all cases.** Semgrep 1.190.0 with its free `p/python` rules reported
+has decided on all cases.** Semgrep 1.190.0 with its free `p/python` rules reported
 nothing on the changed lines, so it missed every known bug and raised no false alarm. Those rules look for
 known risky patterns, and most of these bugs are mistakes in logic. See the
 [full report](benchmarks/results/20261227-163723-test-semgrep.md).
 
-**Who checks the cases:** an AI (Claude) prepared [notes](docs/CASE_NOTES.md) for the 38 cases,
-with a comparison to the original commit and small examples. The author makes the final decision on each case.
-This check is still in progress. `python ../benchmarks/check.py status` shows the current count.
+**How the cases were checked:** an AI (Claude) compared every case with its original commit and wrote
+[notes](docs/CASE_NOTES.md) with small examples. The author makes the final decision on each case using those
+notes, and studied some cases in detail. **The author did not independently verify every case.** This step is
+still in progress: 17 of 38 cases have a decision.
 
 A finding counts as correct only if a person agrees that
 it describes the known bug. See [ADR 0004](docs/adr/0004-benchmark-design.md).
@@ -123,6 +124,8 @@ The commands use `python -m` because Windows Smart App Control can block unsigne
 - The reviewer sees only the diff, not the whole project. It can miss bugs that need more context.
 - The validator proves that a finding points at real changed code. It does not prove that the finding
   is correct.
+- The benchmark cases were compared with their original commits by an AI, not by an independent expert. A
+  wrong label is possible.
 - The benchmark is small, reversed fixes are not natural pull requests, and a model may have seen these
   public bugs in its training.
 - Only public pull requests and `.py` or `.pyi` files are reviewed.
