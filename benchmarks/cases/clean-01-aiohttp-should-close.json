@@ -19,5 +19,6 @@
       "patch": "@@ -54,14 +54,14 @@ class ResponseHandler(BaseProtocol, DataQueue[Tuple[RawResponseMessage, StreamRe\n \n     @property\n     def should_close(self) -> bool:\n-        return (\n+        return bool(\n             self._should_close\n             or (self._payload is not None and not self._payload.is_eof())\n             or self._upgraded\n             or self._exception is not None\n             or self._payload_parser is not None\n-            or bool(self._buffer)\n-            or bool(self._tail)\n+            or self._buffer\n+            or self._tail\n         )\n \n     def close(self) -> None:"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": false,
+  "ai_checked": true
 }

@@ -207,8 +207,9 @@ project itself.
 Seven of the ten are test cases. Learn from them, but do not use them for ideas to improve the prompts. The
 development cases here are bug-03, bug-12 and security-09.
 
-**What to say about the checking:** "An AI compared every case with its original commit. I made the final
-decision using its notes, and I studied some cases in detail." Say this only about cases you really studied, and
+**What to say about the checking:** "An AI compared every case with its original commit. I decided on some
+cases using its notes and studied some in detail. The others were checked only by the AI, and every report shows
+both numbers." Say this only about cases you really studied, and
 never say that you verified all 38 yourself.
 
 **Questions**

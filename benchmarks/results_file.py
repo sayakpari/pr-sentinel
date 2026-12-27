@@ -15,6 +15,7 @@ from benchmarks.metrics import Metrics, ScoredFinding, calculate, is_near_bug, s
 from benchmarks.models import Case
 
 SEMGREP = "semgrep"
+CHECK_MARKS = {"reviewer_verified", "ai_checked"}  # they say who checked, not what the case is
 CASES_FOLDER = Path(__file__).resolve().parent / "cases"
 
 
@@ -65,8 +66,15 @@ def load_cases(split: str = "all") -> list[Case]:
 
 def dataset_version(cases: list[Case]) -> str:
     """A fingerprint of the case content. It changes if any case changes."""
-    content = "".join(case.model_dump_json(exclude={"reviewer_verified"}) for case in cases)
+    content = "".join(case.model_dump_json(exclude=CHECK_MARKS) for case in cases)
     return hashlib.sha256(content.encode()).hexdigest()[:12]
+
+
+def count_checks(cases: list[Case]) -> tuple[int, int, int]:
+    """Decided by the author, checked only by AI, and not final. No case counts twice."""
+    author = sum(case.reviewer_verified for case in cases)
+    ai_only = sum(case.ai_checked and not case.reviewer_verified for case in cases)
+    return author, ai_only, len(cases) - author - ai_only
 
 
 def finding_key(case: Case, item: FindingCandidate) -> str:
@@ -209,22 +217,24 @@ def write_report(run: Run, cases: list[Case], decisions: dict[str, bool | None])
     worst = score_run(run, cases, decisions, accept_undecided=False)
     best = score_run(run, cases, decisions, accept_undecided=True)
     used = [case for case in cases if case.split == run.split or run.split == "all"]
-    unverified = sum(not case.reviewer_verified for case in used)
+    author, ai_only, not_final = count_checks(used)
     undecided = max((item.undecided_matches for item in worst.values()), default=0)
     lines = [f"# Benchmark run {run.created_at:%Y-%m-%d %H:%M} UTC", ""]
     if run.provider == "fake":
         lines += ["**NOT A RESULT: this run used the fake AI provider.**", ""]
     if any(len(case_runs) < len(used) for case_runs in run.runs.values()):
         lines += ["**UNFINISHED: some cases are missing, so do not use these numbers.**", ""]
-    if unverified or undecided:
+    if not_final or undecided:
         lines += [
-            f"**PROVISIONAL.** {unverified} of {len(used)} cases have no final decision by the "
-            f"author, and up to {undecided} matches are not decided yet. A range such as "
-            "`0% to 89%` goes from refusing all of them to accepting all of them.",
+            f"**PROVISIONAL.** {not_final} of {len(used)} cases are not final, and up to "
+            f"{undecided} matches are not decided yet. A range such as `0% to 89%` goes from "
+            "refusing all of them to accepting all of them.",
             "",
         ]
     lines += [
         f"- Dataset `{run.dataset_version}`, split `{run.split}`, {len(used)} cases",
+        f"- Who checked the cases: **{author} decided by the author, {ai_only} checked only "
+        f"by AI**, {not_final} not final",
         f"- Provider `{run.provider}`, model `{run.model}`",
         *(f"- `{name}` uses prompts `{prompts}`" for name, prompts in run.configurations.items()),
         f"- Match rule: same file, at most {run.line_tolerance} lines away, and a person agrees "
@@ -266,8 +276,10 @@ def write_report(run: Run, cases: list[Case], decisions: dict[str, bool | None])
         "",
         "## Limits",
         "",
-        "- An AI compared each case with its original commit. The author makes the final decision "
-        "on each case using those notes, and did not independently verify every case.",
+        f"- An AI compared each case with its original commit. The author decided on {author} of "
+        f"{len(used)} cases using its notes, and did not independently verify every case. "
+        f"{ai_only} cases were checked only by the AI.",
+        "- The same AI helped to build the dataset, so it can miss its own mistakes.",
         "- The dataset is small, so one case changes the numbers by several points.",
         "- A reversed fix is not a natural pull request. It often removes a check, which can make "
         "the bug easier to notice.",

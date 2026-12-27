@@ -395,6 +395,6 @@
     "licence": "BSD-3-Clause",
     "commit": "b4b27ff677",
     "category": null,
-    "description": "Removes support for the curio library."
+    "description": "Removes a leftover check for the curio library, which was no longer supported."
   }
 ]

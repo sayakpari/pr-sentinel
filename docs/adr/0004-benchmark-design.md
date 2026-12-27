@@ -23,8 +23,10 @@ Until all matches are decided, the report shows a range from the worst to the be
 - With the validator, only `accepted` findings count.
 - Semgrep results count only on added lines, because old problems are not caused by the pull request.
 - About one third of the cases are for development. Prompts are never changed because of test cases.
-- An AI compared each case with its original commit and wrote notes. The author makes the final decision on
-  each case using those notes, and does not independently verify every case. (Added on 2026-12-27.)
+- An AI compared each case with its original commit and wrote notes. The author decides on some cases using
+  those notes. The others are checked a second time by the AI and count as final too. The two groups have
+  separate marks, and every report shows both numbers. The same AI helped to build the dataset, so this is
+  weaker than a check by another person. (Added on 2026-12-27.)
 
 ## Consequences
 

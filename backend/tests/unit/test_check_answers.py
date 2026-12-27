@@ -25,7 +25,7 @@ def folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(check, "CASES", cases)
     monkeypatch.setattr(check, "ANSWERS", tmp_path / "case_answers.json")
     for path, case in check.load_all():
-        check.save_verified(path, case, False)
+        check.save_marks(path, case, verified=False, ai_checked=False)
     return cases
 
 
@@ -78,7 +78,9 @@ def test_yes_and_no_do_not_come_back_but_a_skip_does(
 ) -> None:
     type_in("y", "n", "wrong line", "", "")
     check.check_cases()
-    assert "1 yes, 1 no, 1 skipped, 0 not answered yet" in capsys.readouterr().out
+    assert (
+        "1 yes, 1 no, 1 skipped. Checked only by AI: 0. Still open: 0." in capsys.readouterr().out
+    )
 
     questions = type_in("y")
     check.check_cases()
@@ -181,6 +183,51 @@ def test_review_can_change_both_answers(folder: Path, type_in: Answers) -> None:
     saved = check.load_answers()
     assert saved[NAMES[0]].reason == "I looked again"
     assert NAMES[1] not in saved
+
+
+def mark_as_checked_by_ai(folder: Path, name: str) -> None:
+    check.save_marks(folder / f"{name}.json", load(folder, name), verified=False, ai_checked=True)
+
+
+def test_a_check_by_ai_is_final_but_never_your_answer(
+    folder: Path, type_in: Answers, capsys: pytest.CaptureFixture[str]
+) -> None:
+    version = dataset_version([case for _, case in check.load_all()])
+    mark_as_checked_by_ai(folder, NAMES[1])
+
+    questions = type_in("y", "y")
+    check.main(["cases"])
+
+    assert len(questions) == 2  # the AI-checked case is not asked
+    assert not load(folder, NAMES[1]).reviewer_verified
+    assert "Your answers: 2 yes, 0 no, 0 skipped. Checked only by AI: 1." in capsys.readouterr().out
+    assert dataset_version([case for _, case in check.load_all()]) == version
+
+    questions = type_in("", "")
+    check.main(["review"])
+    assert len(questions) == 2  # a review shows only your own answers
+
+
+@pytest.mark.parametrize("answer", ["y", "n"])
+def test_your_answer_is_stronger_than_the_ai(folder: Path, type_in: Answers, answer: str) -> None:
+    mark_as_checked_by_ai(folder, NAMES[0])
+
+    type_in(answer, "wrong line")
+    check.main(["cases", NAMES[0]])
+
+    case = load(folder, NAMES[0])
+    assert case.reviewer_verified == case.is_final == (answer == "y")
+
+
+def test_enter_leaves_a_check_by_ai_as_it_is(folder: Path, type_in: Answers) -> None:
+    mark_as_checked_by_ai(folder, NAMES[0])
+
+    type_in("")
+    check.main(["cases", NAMES[0]])
+
+    case = load(folder, NAMES[0])
+    assert (case.reviewer_verified, case.ai_checked) == (False, True)
+    assert check.load_answers() == {}
 
 
 def test_review_can_start_at_a_case(folder: Path, type_in: Answers) -> None:

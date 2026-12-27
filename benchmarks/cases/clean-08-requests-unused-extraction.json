@@ -25,5 +25,6 @@
       "patch": "@@ -59,6 +59,7 @@ from .structures import CaseInsensitiveDict\n \n NETRC_FILES = (\".netrc\", \"_netrc\")\n \n+# Certificate is extracted by certifi when needed.\n DEFAULT_CA_BUNDLE_PATH = certs.where()\n \n DEFAULT_PORTS = {\"http\": 80, \"https\": 443}"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": false,
+  "ai_checked": true
 }

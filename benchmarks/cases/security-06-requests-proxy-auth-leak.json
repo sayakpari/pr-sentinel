@@ -25,5 +25,6 @@
       "patch": "@@ -324,7 +324,7 @@ class SessionRedirectMixin:\n         except KeyError:\n             username, password = None, None\n \n-        if not scheme.startswith('https') and username and password:\n+        if username and password:\n             headers[\"Proxy-Authorization\"] = _basic_auth_str(username, password)\n \n         return new_proxies"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": false,
+  "ai_checked": true
 }

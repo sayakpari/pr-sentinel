@@ -8,7 +8,7 @@
   "parent_commit": "a11fc3849b94157274c98d99501acad05cbfb221",
   "commit_date": "2023-12-18",
   "category": null,
-  "description": "Removes support for the curio library.",
+  "description": "Removes a leftover check for the curio library, which was no longer supported.",
   "bug_locations": [],
   "pr_title": "Update _utils.py",
   "files": [
@@ -19,5 +19,6 @@
       "patch": "@@ -295,14 +295,10 @@ class Timer:\n             import trio\n \n             return trio.current_time()\n-        elif library == \"curio\":  # pragma: no cover\n-            import curio\n-\n-            return typing.cast(float, await curio.clock())\n-\n-        import asyncio\n+        else:\n+            import asyncio\n \n-        return asyncio.get_event_loop().time()\n+            return asyncio.get_event_loop().time()\n \n     def sync_start(self) -> None:\n         self.started = time.perf_counter()"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": false,
+  "ai_checked": true
 }

@@ -1,9 +1,9 @@
 # Notes for checking the benchmark cases
 
 **An AI (Claude) wrote these notes on 2026-12-27. They are help, not a decision.** The AI compared
-all 38 cases with their original commits. The project author makes the final decision on each case in
-`check.py` using these notes, and studied some cases in detail. The author did not independently verify every
-case.
+all 38 cases with their original commits. The project author decides on some of them in
+`check.py` using these notes, and studied some cases in detail. The others were checked only by the AI.
+The author did not independently verify every case.
 
 How the notes were made:
 
@@ -19,10 +19,41 @@ How the notes were made:
 - **Clean cases:** the later history of the changed files was read by commit title, and the commits that
   looked related were opened. This can miss something.
 
+## Second check by AI
+
+The owner asked the AI to check 14 open cases again on 2026-12-27 and to look for reasons why they could be
+wrong. **This is not a decision of the owner.** These cases have their own mark, `ai_checked`.
+
+Each case was compared with the project history again: the right parent commit, no other changed program file
+left out, every line in its place, and, for the buggy cases, every changed code line inside the marked lines. The changed lines were
+also looked up in the newest version. In 11 of the 14 cases they are still there. In security-06 only the
+quotation marks changed. In clean-10 and security-04 the surrounding code was removed later for other reasons.
+No sign of a later repair was found.
+
+| Case | Result | Strongest doubt |
+|---|---|---|
+| [bug-02](#bug-02-aiohttp-zero-length-part) | Passed | The description names the cause, not the result. The original note says it is a crash with small chunk sizes |
+| [bug-11](#bug-11-tornado-delitem-keyerror) | Passed | A missing header gives `KeyError` in both versions, and that is correct |
+| [clean-01](#clean-01-aiohttp-should-close) | Passed | Very small change. An AI reviewer has little to say about it |
+| [clean-03](#clean-03-attrs-one-loop) | Passed | If an error happens in the middle of the loop, the half-finished state differs. The class is not built then anyway |
+| [clean-06](#clean-06-urllib3-memoryview-buffer) | Passed | The project calls it a bug fix in its change list, but it fixes speed, not wrong results |
+| [clean-07](#clean-07-marshmallow-index-errors) | Passed | None found |
+| [clean-08](#clean-08-requests-unused-extraction) | Passed | It depends on `certifi` unpacking the file itself. The oldest allowed version does this |
+| [clean-09](#clean-09-sqlparse-token-loop) | Passed | None found |
+| [clean-10](#clean-10-httpx-remove-curio) | **Corrected**, then passed | The old description said that support was removed. The project had already ended that support, so only a leftover check was removed |
+| [security-03](#security-03-tornado-cookie-max-age) | Passed | Dangerous only if a program passes text from a visitor as `max_age` |
+| [security-04](#security-04-tornado-openid-check) | **Not sure**, left for the owner | The faulty check is real, but its author says that the answer has no free text fields. It may never cause a problem in practice |
+| [security-06](#security-06-requests-proxy-auth-leak) | Passed | None found |
+| [security-07](#security-07-urllib3-redirect-proxy-auth) | Passed | Matters only if a program sets the header itself |
+| [security-08](#security-08-jinja-xmlattr-keys) | Passed | The possible hint remains. The owner decided to keep it |
+
+**Limit:** the same AI helped to build this dataset. It can miss its own mistakes, and a second look by the same
+AI is weaker than a check by another person.
+
 ## Look at these first
 
-Five cases changed after the owner's decisions on 2026-12-27, so they are unchecked again. The sixth one
-stays as it is, with a possible hint.
+Five cases changed after the owner's decisions on 2026-12-27. The sixth one stays as it is, with a possible
+hint.
 
 | Case | What to look at |
 |---|---|
@@ -494,10 +525,11 @@ A clean case has no marked lines, so there is no line check.
 
 ### clean-10-httpx-remove-curio
 
-- **What the change does:** removes the special clock for the library `curio`.
+- **What the change does:** removes a leftover special clock for the library `curio`.
 - **Example:** not run, because it needs `curio`. By reading: `trio` still uses its own clock, `asyncio`
   works as before, and a program with `curio` now gets the `asyncio` clock.
 - **The original commit** ([b4b27ff6](https://github.com/encode/httpx/commit/b4b27ff6777c8906c2b31dd879bd4cc1d9e4f6ce)):
   the same change, with the title "Remove unused curio check".
-- **Problem found:** none serious. Programs with `curio` behave differently, but the description says that
-  this support is removed.
+- **Changed on 2026-12-27:** the old description said that support for `curio` was removed. The change list of
+  the project shows that this support had already ended, so only a leftover check was removed.
+- **Problem found:** none left.

@@ -25,5 +25,6 @@
       "patch": "@@ -345,7 +345,7 @@ class HTTPHeaders(collections.abc.MutableMapping[str, str]):\n \n     def __delitem__(self, name: str) -> None:\n         norm_name = _normalize_header(name)\n-        self._combined_cache.pop(norm_name, None)\n+        del self._combined_cache[norm_name]\n         del self._as_list[norm_name]\n \n     def __len__(self) -> int:"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": false,
+  "ai_checked": true
 }

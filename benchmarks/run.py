@@ -19,6 +19,7 @@ from app.config import get_settings  # noqa: E402
 from app.core.errors import AppError  # noqa: E402
 from benchmarks.results_file import (  # noqa: E402
     Run,
+    count_checks,
     decisions_template,
     load_cases,
     read_decisions,
@@ -70,8 +71,11 @@ def main() -> int:
 
     settings = get_settings()
     cases = load_cases(args.split)
-    unverified = sum(not case.reviewer_verified for case in cases)
-    print(f"{len(cases)} cases, {unverified} without a final decision by the author.")
+    author, ai_only, not_final = count_checks(cases)
+    print(
+        f"{len(cases)} cases: {author} decided by the author, {ai_only} checked only by AI, "
+        f"{not_final} not final."
+    )
     calls, cost = estimate(cases, settings.ai_model)
     price = "unknown" if cost is None else f"about {cost:.2f} US dollars"
     print(f"With {settings.ai_model}: {calls} AI calls, estimated cost at paid prices {price}.")

@@ -25,5 +25,6 @@
       "patch": "@@ -189,9 +189,7 @@ class Retry:\n     RETRY_AFTER_STATUS_CODES = frozenset([413, 429, 503])\n \n     #: Default headers to be used for ``remove_headers_on_redirect``\n-    DEFAULT_REMOVE_HEADERS_ON_REDIRECT = frozenset(\n-        [\"Cookie\", \"Authorization\", \"Proxy-Authorization\"]\n-    )\n+    DEFAULT_REMOVE_HEADERS_ON_REDIRECT = frozenset([\"Cookie\", \"Authorization\"])\n \n     #: Default maximum backoff time.\n     DEFAULT_BACKOFF_MAX = 120"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": false,
+  "ai_checked": true
 }

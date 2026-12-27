@@ -82,16 +82,24 @@ commits with no known bug. They come from 12 open source Python projects.
 | Two agents, with validator | not measured yet | not measured yet | not measured yet | not measured yet |
 
 The numbers are for the 26 test cases: 19 with a known bug and 7 clean. **The Semgrep row is provisional.
-It was measured before three test cases were corrected or replaced, and Semgrep runs again when the author
-has decided on all cases.** Semgrep 1.190.0 with its free `p/python` rules reported
+It was measured before four test cases were corrected or replaced, and Semgrep runs again when all cases
+are final.** Semgrep 1.190.0 with its free `p/python` rules reported
 nothing on the changed lines, so it missed every known bug and raised no false alarm. Those rules look for
 known risky patterns, and most of these bugs are mistakes in logic. See the
 [full report](benchmarks/results/20261227-163723-test-semgrep.md).
 
-**How the cases were checked:** an AI (Claude) compared every case with its original commit and wrote
-[notes](docs/CASE_NOTES.md) with small examples. The author makes the final decision on each case using those
-notes, and studied some cases in detail. **The author did not independently verify every case.** This step is
-still in progress: 17 of 38 cases have a decision.
+**How the cases were checked:**
+
+| Who | Cases |
+|---|---|
+| Decided by the author | 18 of 38 |
+| Checked only by AI | 13 of 38 |
+| Not final yet | 7 of 38 |
+
+An AI (Claude) compared every case with its original commit and wrote [notes](docs/CASE_NOTES.md) with small
+examples. The author decided on some cases using those notes, and studied some of them in detail. The AI
+checked the others a second time, and these count as final too. **The author did not independently verify
+every case.** Every benchmark report shows both numbers.
 
 A finding counts as correct only if a person agrees that
 it describes the known bug. See [ADR 0004](docs/adr/0004-benchmark-design.md).
@@ -124,8 +132,8 @@ The commands use `python -m` because Windows Smart App Control can block unsigne
 - The reviewer sees only the diff, not the whole project. It can miss bugs that need more context.
 - The validator proves that a finding points at real changed code. It does not prove that the finding
   is correct.
-- The benchmark cases were compared with their original commits by an AI, not by an independent expert. A
-  wrong label is possible.
+- The same AI helped to build the benchmark dataset and checked it. For some cases no person made a decision.
+  It can miss its own mistakes, so a wrong label is possible.
 - The benchmark is small, reversed fixes are not natural pull requests, and a model may have seen these
   public bugs in its training.
 - Only public pull requests and `.py` or `.pyi` files are reviewed.

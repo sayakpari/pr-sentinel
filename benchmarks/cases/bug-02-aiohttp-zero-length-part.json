@@ -25,5 +25,6 @@
       "patch": "@@ -386,7 +386,7 @@ class BodyPartReader:\n         if carry:\n             self._b64_carry = b\"\"\n             want = max(want, self._boundary_len)\n-        if self._length is not None:\n+        if self._length:\n             fresh = await self._read_chunk_from_length(want)\n         else:\n             fresh = await self._read_chunk_from_stream(want)"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": false,
+  "ai_checked": true
 }

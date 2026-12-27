@@ -34,6 +34,12 @@ class Case(BaseModel):
     files: list[ChangedFile]
     # The author's final decision, made with AI notes. It does not mean an independent verification.
     reviewer_verified: bool = False
+    # An AI checked the case and the author did not. This is never a decision of the author.
+    ai_checked: bool = False
+
+    @property
+    def is_final(self) -> bool:
+        return self.reviewer_verified or self.ai_checked
 
     def as_pull_request(self) -> PullRequest:
         owner, repo = self.repository.split("/")

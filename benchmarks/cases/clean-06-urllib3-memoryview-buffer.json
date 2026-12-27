@@ -19,5 +19,6 @@
       "patch": "@@ -231,7 +231,7 @@ class BytesQueueBuffer:\n     \"\"\"\n \n     def __init__(self) -> None:\n-        self.buffer: typing.Deque[bytes] = collections.deque()\n+        self.buffer: typing.Deque[bytes | memoryview[bytes]] = collections.deque()\n         self._size: int = 0\n \n     def __len__(self) -> int:\n@@ -256,6 +256,7 @@ class BytesQueueBuffer:\n             chunk = self.buffer.popleft()\n             chunk_length = len(chunk)\n             if remaining < chunk_length:\n+                chunk = memoryview(chunk)\n                 left_chunk, right_chunk = chunk[:remaining], chunk[remaining:]\n                 ret.write(left_chunk)\n                 self.buffer.appendleft(right_chunk)\n@@ -278,6 +279,8 @@ class BytesQueueBuffer:\n             return b\"\"\n         if len(buffer) == 1:\n             result = buffer.pop()\n+            if isinstance(result, memoryview):\n+                result = result.tobytes()\n         else:\n             ret = io.BytesIO()\n             ret.writelines(buffer.popleft() for _ in range(len(buffer)))"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": false,
+  "ai_checked": true
 }

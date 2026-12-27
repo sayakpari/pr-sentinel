@@ -13,6 +13,9 @@ A y is saved in the case file. An n or a skip is saved with your reason in case_
 cases do not change. A case with an n comes back only if somebody changes the case.
 
 In a review, y or n replaces your old answer, and Enter keeps it.
+
+A case that only an AI checked is final too, but it never counts as your answer. `cases <case name>`
+lets you decide on it yourself. Your answer then counts, and an n removes the check by the AI.
 """
 
 import json
@@ -26,7 +29,7 @@ sys.path[:0] = [str(HERE.parent), str(HERE.parent / "backend")]
 from pydantic import BaseModel, TypeAdapter  # noqa: E402
 
 from benchmarks.models import Case  # noqa: E402
-from benchmarks.results_file import dataset_version  # noqa: E402
+from benchmarks.results_file import count_checks, dataset_version  # noqa: E402
 
 CASES = HERE / "cases"
 ANSWERS = HERE / "case_answers.json"
@@ -88,8 +91,10 @@ def load_all() -> list[tuple[Path, Case]]:
 
 
 def is_done(case: Case, answer: Answer | None) -> bool:
-    if case.reviewer_verified:
-        return True
+    return case.is_final or is_valid_no(case, answer)
+
+
+def is_valid_no(case: Case, answer: Answer | None) -> bool:
     return (
         answer is not None
         and answer.answer == "no"
@@ -105,6 +110,8 @@ def show(case: Case, position: str, answer: Answer | None) -> None:
         print("Your last answer: yes")
     elif answer:
         print(f"Your last answer: {answer.answer}, because: {answer.reason}")
+    elif case.ai_checked:
+        print("Checked only by AI. You have not answered.")
     print(f"Original commit: https://github.com/{case.repository}/commit/{case.source_commit}")
     print(f"Licence: {case.licence}\nDescription: {case.description}")
     for bug in case.bug_locations:
@@ -114,9 +121,9 @@ def show(case: Case, position: str, answer: Answer | None) -> None:
         print(f"\n--- {file.path}\n{file.patch}")
 
 
-def save_verified(path: Path, case: Case, verified: bool) -> None:
-    if case.reviewer_verified != verified:
-        case.reviewer_verified = verified
+def save_marks(path: Path, case: Case, *, verified: bool, ai_checked: bool) -> None:
+    if (case.reviewer_verified, case.ai_checked) != (verified, ai_checked):
+        case.reviewer_verified, case.ai_checked = verified, ai_checked
         path.write_text(case.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -139,7 +146,8 @@ def save_answer(path: Path, case: Case, verified: bool | None) -> None:
             reason=ask_reason(verified),
             case_version=dataset_version([case]),
         )
-    save_verified(path, case, verified is True)
+    ai_checked = case.ai_checked and verified is not False  # your no is stronger than the AI
+    save_marks(path, case, verified=verified is True, ai_checked=ai_checked)
     save_answers(answers)
 
 
@@ -157,23 +165,24 @@ def check_cases(only: str | None = None) -> None:
             continue
         keeps = is_done(case, old)
         show(case, f"case {number} of {len(cases)}", old)
-        verified = ask_about(case, "keep your answer" if keeps else "skip")
+        verified = ask_about(case, "change nothing" if keeps else "skip")
         if verified is None and keeps:
-            print("Your last answer stays.")
+            print("Nothing changed.")
             continue
         save_answer(path, case, verified)
     print_status()
 
 
 def review_answers(start: str | None = None) -> None:
-    """Show every saved y and n again. Only a new y or n changes something."""
+    """Show every y and n of yours again. Only a new y or n changes something."""
     cases = load_all()
     must_exist(start, cases)
     answers = load_answers()
     saved = [
         (number, path, case)
         for number, (path, case) in enumerate(cases, start=1)
-        if is_done(case, answers.get(case.case_id)) and case.case_id >= (start or "")
+        if (case.reviewer_verified or is_valid_no(case, answers.get(case.case_id)))
+        and case.case_id >= (start or "")
     ]
     for count, (number, path, case) in enumerate(saved, start=1):
         position = f"case {number} of {len(cases)}, saved answer {count} of {len(saved)}"
@@ -190,12 +199,14 @@ def review_answers(start: str | None = None) -> None:
 def print_status() -> None:
     cases = [case for _, case in load_all()]
     answers = load_answers()
-    open_answers = {c.case_id: answers.get(c.case_id) for c in cases if not c.reviewer_verified}
+    yes, ai_only, _ = count_checks(cases)
+    open_answers = {c.case_id: answers.get(c.case_id) for c in cases if not c.is_final}
     no = [name for name, item in open_answers.items() if item and item.answer == "no"]
     skipped = [name for name, item in open_answers.items() if item and item.answer == "skipped"]
     print(
-        f"\n{len(cases)} cases: {len(cases) - len(open_answers)} yes, {len(no)} no, "
-        f"{len(skipped)} skipped, {len(open_answers) - len(no) - len(skipped)} not answered yet."
+        f"\n{len(cases)} cases. Your answers: {yes} yes, {len(no)} no, {len(skipped)} skipped. "
+        f"Checked only by AI: {ai_only}. "
+        f"Still open: {len(open_answers) - len(no) - len(skipped)}."
     )
     for name in [*no, *skipped]:
         if item := open_answers[name]:

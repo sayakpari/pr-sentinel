@@ -145,10 +145,10 @@ def main() -> None:
         target = folder / f"{case.case_id}.json"
         if target.exists():
             old = Case.model_validate_json(target.read_text(encoding="utf-8"))
-            # Your check stays valid only if nothing in the case changed.
-            case.reviewer_verified = old.reviewer_verified and (
-                old.model_copy(update={"reviewer_verified": False}) == case
-            )
+            # A check stays valid only if nothing in the case changed.
+            unchecked = {"reviewer_verified": False, "ai_checked": False}
+            if old.model_copy(update=unchecked) == case:
+                case = old
         target.write_text(case.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(sources)} cases written to {folder}")
 

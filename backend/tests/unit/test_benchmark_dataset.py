@@ -1,7 +1,9 @@
 """Check the real case files, and a full run with a scripted AI."""
 
 import pytest
+from benchmarks.models import Case
 from benchmarks.results_file import (
+    count_checks,
     dataset_version,
     decisions_template,
     load_cases,
@@ -62,9 +64,9 @@ def test_case_gives_no_clues(case) -> None:  # type: ignore[no-untyped-def]
 
 
 def test_dataset_version_ignores_your_check_marks() -> None:
-    checked = [case.model_copy(update={"reviewer_verified": True}) for case in CASES]
-
-    assert dataset_version(checked) == dataset_version(CASES)
+    for mark in ("reviewer_verified", "ai_checked"):
+        checked = [case.model_copy(update={mark: True}) for case in CASES]
+        assert dataset_version(checked) == dataset_version(CASES)
     assert dataset_version(CASES[1:]) != dataset_version(CASES)
 
 
@@ -90,6 +92,27 @@ def test_full_run_with_and_without_validator() -> None:
     assert "PROVISIONAL" in report
     assert "did not independently verify every case" in report
     assert "0% to 100%" in report
+
+
+def test_report_shows_who_checked_the_cases() -> None:
+    def marked(case: Case, author: bool, ai: bool) -> Case:
+        return case.model_copy(update={"reviewer_verified": author, "ai_checked": ai})
+
+    author, both, ai, nobody = (True, False), (True, True), (False, True), (False, False)
+    cases = [marked(CASES[i], *marks) for i, marks in enumerate([author, both, ai, nobody])]
+    assert count_checks(cases) == (2, 1, 1)
+
+    run = run_benchmark(cases, "all", FakeProvider())
+    report = write_report(run, cases, {})
+    assert "**2 decided by the author, 1 checked only by AI**, 1 not final" in report
+    assert "1 of 4 cases are not final" in report
+    assert "The same AI helped to build the dataset" in report
+
+    final = [marked(case, *ai) for case in cases]
+    assert "4 of 4 cases are not final" not in write_report(run, final, {})
+    assert "**0 decided by the author, 4 checked only by AI**, 0 not final" in write_report(
+        run, final, {}
+    )
 
 
 def test_fake_run_is_labelled_as_not_a_result() -> None:

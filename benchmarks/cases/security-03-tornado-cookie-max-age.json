@@ -25,5 +25,6 @@
       "patch": "@@ -726,7 +726,7 @@ class RequestHandler:\n             morsel[\"path\"] = path\n         if max_age:\n             # Note change from _ to -.\n-            morsel[\"max-age\"] = str(int(max_age))\n+            morsel[\"max-age\"] = str(max_age)\n         if httponly:\n             # Note that SimpleCookie ignores the value here. The presence of an\n             # httponly (or secure) key is treated as true."
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": false,
+  "ai_checked": true
 }

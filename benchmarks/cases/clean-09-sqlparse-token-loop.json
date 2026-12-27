@@ -19,5 +19,6 @@
       "patch": "@@ -234,19 +234,16 @@ class TokenList(Token):\n \n         if reverse:\n             assert end is None\n-            for idx in range(start - 2, -1, -1):\n-                token = self.tokens[idx]\n-                for func in funcs:\n-                    if func(token):\n-                        return idx, token\n+            indexes = range(start - 2, -1, -1)\n         else:\n             if end is None:\n                 end = len(self.tokens)\n-            for idx in range(start, end):\n-                token = self.tokens[idx]\n-                for func in funcs:\n-                    if func(token):\n-                        return idx, token\n+            indexes = range(start, end)\n+        for idx in indexes:\n+            token = self.tokens[idx]\n+            for func in funcs:\n+                if func(token):\n+                    return idx, token\n         return None, None\n \n     def token_first(self, skip_ws=True, skip_cm=False):"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": false,
+  "ai_checked": true
 }
