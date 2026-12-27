@@ -25,5 +25,5 @@
       "patch": "@@ -256,8 +256,7 @@ class MultipartDecoder:\n             # a partial boundary at the end. As the boundary\n             # starts with either a nl or cr find the earliest and\n             # return up to that as data.\n-            last_newline_idx = self.last_newline(data[data_start:])\n-            data_end = del_index = last_newline_idx + data_start\n+            data_end = del_index = self.last_newline(data[data_start:])\n             more_data = True\n         else:\n             match = self.boundary_re.search(data)"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

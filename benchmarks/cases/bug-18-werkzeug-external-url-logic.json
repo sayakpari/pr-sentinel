@@ -25,5 +25,5 @@
       "patch": "@@ -960,10 +960,13 @@ class MapAdapter:\n \n         # Return a plain path if neither host or subdomain matching is enabled,\n         # or if they are enabled and the current host matches.\n-        if not force_external and (\n-            not (self.map.subdomain_matching or self.map.host_matching)\n-            or (self.map.subdomain_matching and domain_part == self.subdomain)\n-            or (self.map.host_matching and host == self.server_name)\n+        if (\n+            not force_external\n+            and (self.map.subdomain_matching or self.map.host_matching)\n+            and (\n+                (self.map.subdomain_matching and domain_part == self.subdomain)\n+                or (self.map.host_matching and host == self.server_name)\n+            )\n         ):\n             return f\"{self.script_name.rstrip('/')}/{path.lstrip('/')}\"\n "
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

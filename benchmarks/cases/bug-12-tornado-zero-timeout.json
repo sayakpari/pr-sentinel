@@ -41,5 +41,5 @@
       "patch": "@@ -55,7 +55,7 @@ class QueueFull(Exception):\n \n \n def _set_timeout(future: Future, timeout: None | float | datetime.timedelta) -> None:\n-    if timeout is not None:\n+    if timeout:\n \n         def on_timeout() -> None:\n             if not future.done():"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

@@ -25,5 +25,5 @@
       "patch": "@@ -999,7 +999,7 @@ def do_int(value: t.Any, default: int = 0, base: int = 10) -> int:\n         # this quirk is necessary so that \"42.23\"|int gives 42.\n         try:\n             return int(float(value))\n-        except (TypeError, ValueError, OverflowError):\n+        except (TypeError, ValueError):\n             return default\n \n "
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

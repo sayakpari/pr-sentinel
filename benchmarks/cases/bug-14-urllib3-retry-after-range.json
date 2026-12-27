@@ -25,5 +25,5 @@
       "patch": "@@ -349,10 +349,7 @@ class Retry:\n             if retry_date_tuple is None:\n                 raise InvalidHeader(f\"Invalid Retry-After header: {retry_after}\")\n \n-            try:\n-                retry_date = email.utils.mktime_tz(retry_date_tuple)\n-            except (ValueError, OverflowError):\n-                raise InvalidHeader(f\"Invalid Retry-After header: {retry_after}\")\n+            retry_date = email.utils.mktime_tz(retry_date_tuple)\n             seconds = retry_date - time.time()\n \n         seconds = max(seconds, 0)"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

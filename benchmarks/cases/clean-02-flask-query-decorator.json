@@ -19,5 +19,5 @@
       "patch": "@@ -300,6 +300,14 @@ class Scaffold:\n         \"\"\"\n         return self._method_route(\"GET\", rule, options)\n \n+    @setupmethod\n+    def query(self, rule: str, **options: t.Any) -> t.Callable[[T_route], T_route]:\n+        \"\"\"Shortcut for :meth:`route` with ``methods=[\"QUERY\"]``.\n+\n+        .. versionadded:: 3.2\n+        \"\"\"\n+        return self._method_route(\"QUERY\", rule, options)\n+\n     @setupmethod\n     def post(self, rule: str, **options: t.Any) -> t.Callable[[T_route], T_route]:\n         \"\"\"Shortcut for :meth:`route` with ``methods=[\"POST\"]``."
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

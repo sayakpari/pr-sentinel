@@ -25,5 +25,5 @@
       "patch": "@@ -2800,7 +2800,7 @@ class Option(Parameter):\n                 # For boolean flags that have distinct True/False opts,\n                 # use the opt without prefix instead of the value.\n                 default_string = split_opt(\n-                    (self.opts if default_value else self.secondary_opts)[0]\n+                    (self.opts if self.default else self.secondary_opts)[0]\n                 )[1]\n             elif self.is_bool_flag and not self.secondary_opts and not default_value:\n                 default_string = \"\""
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

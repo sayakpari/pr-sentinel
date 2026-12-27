@@ -82,10 +82,14 @@ commits with no known bug. They come from 12 open source Python projects.
 | Two agents, with validator | not measured yet | not measured yet | not measured yet | not measured yet |
 
 The numbers are for the 26 test cases: 19 with a known bug and 7 clean. **The Semgrep row is provisional,
-because no person has checked the cases yet.** Semgrep 1.190.0 with its free `p/python` rules reported
+because the author has not checked all cases yet.** Semgrep 1.190.0 with its free `p/python` rules reported
 nothing on the changed lines, so it missed every known bug and raised no false alarm. Those rules look for
 known risky patterns, and most of these bugs are mistakes in logic. See the
 [full report](benchmarks/results/20261227-163723-test-semgrep.md).
+
+**Who checks the cases:** an AI (Claude) prepared [notes](docs/CASE_NOTES.md) for 21 of the 38 cases,
+with a comparison to the original commit and small examples. The author makes the final decision on each case.
+This check is still in progress. `python ../benchmarks/check.py status` shows the current count.
 
 A finding counts as correct only if a person agrees that
 it describes the known bug. See [ADR 0004](docs/adr/0004-benchmark-design.md).

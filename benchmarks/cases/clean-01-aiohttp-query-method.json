@@ -25,5 +25,5 @@
       "patch": "@@ -16,6 +16,7 @@ METH_OPTIONS: Final[str] = \"OPTIONS\"\n METH_PATCH: Final[str] = \"PATCH\"\n METH_POST: Final[str] = \"POST\"\n METH_PUT: Final[str] = \"PUT\"\n+METH_QUERY: Final[str] = \"QUERY\"\n METH_TRACE: Final[str] = \"TRACE\"\n \n METH_ALL: Final[set[str]] = {"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

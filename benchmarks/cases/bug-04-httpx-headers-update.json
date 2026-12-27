@@ -25,5 +25,5 @@
       "patch": "@@ -964,10 +964,8 @@ class Headers(typing.MutableMapping[str, str]):\n \n     def update(self, headers: HeaderTypes = None) -> None:  # type: ignore\n         headers = Headers(headers)\n-        for key in headers.keys():\n-            if key in self:\n-                self.pop(key)\n-        self._list.extend(headers._list)\n+        for key, value in headers.raw:\n+            self[key.decode(headers.encoding)] = value.decode(headers.encoding)\n \n     def copy(self) -> \"Headers\":\n         return Headers(self, encoding=self.encoding)"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

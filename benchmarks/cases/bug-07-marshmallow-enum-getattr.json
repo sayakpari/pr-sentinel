@@ -30,5 +30,5 @@
       "patch": "@@ -1947,10 +1947,9 @@ class Enum(Field[_EnumT]):\n             except ValueError as error:\n                 raise self.make_error(\"unknown\", choices=self.choices_text) from error\n         try:\n-            ret = self.enum[val]\n-        except KeyError as error:\n+            return getattr(self.enum, val)\n+        except AttributeError as error:\n             raise self.make_error(\"unknown\", choices=self.choices_text) from error\n-        return ret\n \n \n class Method(Field):"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

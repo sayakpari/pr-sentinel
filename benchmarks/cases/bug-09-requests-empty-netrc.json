@@ -25,5 +25,5 @@
       "patch": "@@ -231,7 +231,7 @@ def get_netrc_auth(url, raise_errors=False):\n \n         try:\n             _netrc = netrc(netrc_path).authenticators(host)\n-            if _netrc and any(_netrc):\n+            if _netrc:\n                 # Return with login / password\n                 login_i = 0 if _netrc[0] else 1\n                 return (_netrc[login_i], _netrc[2])"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

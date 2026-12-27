@@ -25,5 +25,5 @@
       "patch": "@@ -251,8 +251,6 @@ def extract_zipped_paths(path):\n     archive, member = os.path.split(path)\n     while archive and not os.path.exists(archive):\n         archive, prefix = os.path.split(archive)\n-        if not prefix:\n-            break\n         member = '/'.join([prefix, member])\n \n     if not zipfile.is_zipfile(archive):"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }

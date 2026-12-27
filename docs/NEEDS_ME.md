@@ -6,12 +6,18 @@ comes last, as you decided.
 ## 1. Check the 38 benchmark cases by hand (Phase 5)
 
 No case counts as final until you confirm it. This command shows each case with a link to the
-original commit, and saves your answer at once. You can stop with `q` and continue later.
+original commit, and saves your answer at once. You can stop with `q` and continue later. The notes in [CASE_NOTES.md](CASE_NOTES.md)
+help you, with the unusual cases at the top.
 
 ```powershell
 cd backend
 uv run --no-sync python ../benchmarks/check.py cases
+uv run --no-sync python ../benchmarks/check.py status
 ```
+
+An `n` or a skip is saved with your reason in `benchmarks/case_answers.json`. Skipped cases come back the
+next time. A case with an `n` comes back after it is changed. To answer one case again, put its name after
+`cases`.
 
 Look for: is the described bug real, are the marked lines right, and does anything in the diff give
 the answer away? If a case is wrong, tell me its name and I will fix or remove it.

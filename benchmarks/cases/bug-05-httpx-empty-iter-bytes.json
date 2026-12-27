@@ -30,5 +30,5 @@
       "patch": "@@ -1488,7 +1488,7 @@ class Response:\n         \"\"\"\n         if hasattr(self, \"_content\"):\n             chunk_size = len(self._content) if chunk_size is None else chunk_size\n-            for i in range(0, len(self._content), max(chunk_size, 1)):\n+            for i in range(0, len(self._content), chunk_size):\n                 yield self._content[i : i + chunk_size]\n         else:\n             decoder = self._get_content_decoder()\n@@ -1586,7 +1586,7 @@ class Response:\n         \"\"\"\n         if hasattr(self, \"_content\"):\n             chunk_size = len(self._content) if chunk_size is None else chunk_size\n-            for i in range(0, len(self._content), max(chunk_size, 1)):\n+            for i in range(0, len(self._content), chunk_size):\n                 yield self._content[i : i + chunk_size]\n         else:\n             decoder = self._get_content_decoder()"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true
 }
