@@ -7,7 +7,7 @@ and it checks every AI finding against the real diff before showing it.
 quote the code it means, searches the real diff for that quote, and rejects the finding if the quote is
 not there.
 
-**Demo:** not deployed yet. **Accuracy:** not measured yet. See [Benchmark](#benchmark).
+**Demo:** not deployed yet. **Accuracy of the AI:** not measured yet. See [Benchmark](#benchmark).
 
 ![The start page](docs/images/home.png)
 ![A finished review, with sample data from the fake AI](docs/images/review.png)
@@ -76,12 +76,18 @@ commits with no known bug. They come from 12 open source Python projects.
 
 | Configuration | Precision | Recall | F1 | Clean PRs with false alarm |
 |---|---|---|---|---|
-| Semgrep | not measured yet | not measured yet | not measured yet | not measured yet |
+| Semgrep (provisional) | n/a, no findings | 0% (0 of 19) | 0% | 0 of 7 |
 | One reviewer, no validator | not measured yet | not measured yet | not measured yet | not measured yet |
 | One reviewer, with validator | not measured yet | not measured yet | not measured yet | not measured yet |
 | Two agents, with validator | not measured yet | not measured yet | not measured yet | not measured yet |
 
-The cases are also not checked by a person yet. A finding counts as correct only if a person agrees that
+The numbers are for the 26 test cases: 19 with a known bug and 7 clean. **The Semgrep row is provisional,
+because no person has checked the cases yet.** Semgrep 1.190.0 with its free `p/python` rules reported
+nothing on the changed lines, so it missed every known bug and raised no false alarm. Those rules look for
+known risky patterns, and most of these bugs are mistakes in logic. See the
+[full report](benchmarks/results/20261227-163723-test-semgrep.md).
+
+A finding counts as correct only if a person agrees that
 it describes the known bug. See [ADR 0004](docs/adr/0004-benchmark-design.md).
 
 ```powershell

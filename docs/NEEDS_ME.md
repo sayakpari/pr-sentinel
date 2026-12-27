@@ -18,6 +18,9 @@ the answer away? If a case is wrong, tell me its name and I will fix or remove i
 
 ## 2. Run Semgrep and decide its matches (Phase 5)
 
+**Done on 2026-12-27** for the test cases. It had no findings, so there are no matches to decide. Repeat
+these steps only if a test case is edited or removed.
+
 Semgrep makes no AI call, so you can do this before Gemini. It runs on GitHub, because Windows blocks it
 on this computer. You need only the website:
 
