@@ -1,0 +1,23 @@
+{
+  "case_id": "clean-01-aiohttp-should-close",
+  "kind": "clean",
+  "split": "test",
+  "repository": "aio-libs/aiohttp",
+  "licence": "Apache-2.0",
+  "source_commit": "26f096d8e5f0fa1612ff148cfd05cd109848aabf",
+  "parent_commit": "7a46f64b746b62cfc7d3bc82b231ad64958c265a",
+  "commit_date": "2024-11-11",
+  "category": null,
+  "description": "Converts a condition to True or False once instead of part by part.",
+  "bug_locations": [],
+  "pr_title": "Update client_proto.py",
+  "files": [
+    {
+      "path": "aiohttp/client_proto.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -54,14 +54,14 @@ class ResponseHandler(BaseProtocol, DataQueue[Tuple[RawResponseMessage, StreamRe\n \n     @property\n     def should_close(self) -> bool:\n-        return (\n+        return bool(\n             self._should_close\n             or (self._payload is not None and not self._payload.is_eof())\n             or self._upgraded\n             or self._exception is not None\n             or self._payload_parser is not None\n-            or bool(self._buffer)\n-            or bool(self._tail)\n+            or self._buffer\n+            or self._tail\n         )\n \n     def close(self) -> None:"
+    }
+  ],
+  "reviewer_verified": false
+}

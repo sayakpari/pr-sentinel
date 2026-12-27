@@ -7,7 +7,7 @@
   "source_commit": "b6e21463dfec0082e479b555362da9045b64df78",
   "parent_commit": "ecc40ae19fd30489435635f54841ca45613f59fc",
   "commit_date": "2026-05-21",
-  "category": "security",
+  "category": "bug",
   "description": "The OpenID answer is accepted if the text is_valid:true appears anywhere in it, not only as its own line.",
   "bug_locations": [
     {

@@ -36,7 +36,7 @@
     "repository": "tornadoweb/tornado",
     "licence": "Apache-2.0",
     "commit": "b6e21463df",
-    "category": "security",
+    "category": "bug",
     "description": "The OpenID answer is accepted if the text is_valid:true appears anywhere in it, not only as its own line."
   },
   {
@@ -102,7 +102,7 @@
     "licence": "BSD-3-Clause",
     "commit": "8705dd3",
     "category": "security",
-    "description": "The Vary: Cookie header is missing when the session is emptied, so a cache can give one user's response to another."
+    "description": "The Vary: Cookie header is missing when the session is empty or was emptied, and when the session cookie is renewed on a page that did not use the session, so a cache can give one user's response to another."
   },
   {
     "case_id": "bug-01-aiohttp-forwarded-regex",
@@ -298,14 +298,14 @@
     "description": "The help text uses self.default instead of the resolved default value, so it shows the wrong flag name."
   },
   {
-    "case_id": "clean-01-aiohttp-query-method",
+    "case_id": "clean-01-aiohttp-should-close",
     "kind": "clean",
     "split": "test",
     "repository": "aio-libs/aiohttp",
     "licence": "Apache-2.0",
-    "commit": "58bae08b7e",
+    "commit": "26f096d8e5",
     "category": null,
-    "description": "Adds the QUERY method constant."
+    "description": "Converts a condition to True or False once instead of part by part."
   },
   {
     "case_id": "clean-02-flask-query-decorator",
@@ -318,14 +318,14 @@
     "description": "Adds an app.query route decorator."
   },
   {
-    "case_id": "clean-03-attrs-astuple-speed",
+    "case_id": "clean-03-attrs-one-loop",
     "kind": "clean",
     "split": "development",
     "repository": "python-attrs/attrs",
     "licence": "MIT",
-    "commit": "1315e42fe5",
+    "commit": "e1b2c9491b",
     "category": null,
-    "description": "Makes astuple faster for simple types."
+    "description": "Does the steps for cached properties in one loop instead of several."
   },
   {
     "case_id": "clean-04-urllib3-parse-url-speed",
@@ -345,7 +345,7 @@
     "licence": "BSD-3-Clause",
     "commit": "4f03444db6",
     "category": null,
-    "description": "Parses MIME values without a regular expression."
+    "description": "Splits MIME values with string functions instead of a regular expression. A slash inside a parameter no longer splits it, and spaces at the end are removed."
   },
   {
     "case_id": "clean-06-urllib3-memoryview-buffer",

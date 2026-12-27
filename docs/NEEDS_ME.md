@@ -12,20 +12,23 @@ help you, with the unusual cases at the top.
 ```powershell
 cd backend
 uv run --no-sync python ../benchmarks/check.py cases
+uv run --no-sync python ../benchmarks/check.py review
 uv run --no-sync python ../benchmarks/check.py status
 ```
 
 An `n` or a skip is saved with your reason in `benchmarks/case_answers.json`. Skipped cases come back the
 next time. A case with an `n` comes back after it is changed. To answer one case again, put its name after
-`cases`.
+`cases`. `review` goes through your saved answers again: `y` or `n` replaces an answer, and Enter keeps it.
 
 Look for: is the described bug real, are the marked lines right, and does anything in the diff give
 the answer away? If a case is wrong, tell me its name and I will fix or remove it.
 
 ## 2. Run Semgrep and decide its matches (Phase 5)
 
-**Done on 2026-12-27** for the test cases. It had no findings, so there are no matches to decide. Repeat
-these steps only if a test case is edited or removed.
+**Done on 2026-12-27** for the test cases. It had no findings, so there are no matches to decide.
+
+**It must run again**, because three test cases changed after that run (clean-01, clean-05 and security-04).
+Wait until all 38 cases are final, and then do these steps once more.
 
 Semgrep makes no AI call, so you can do this before Gemini. It runs on GitHub, because Windows blocks it
 on this computer. You need only the website:

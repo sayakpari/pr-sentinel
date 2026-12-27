@@ -1,0 +1,23 @@
+{
+  "case_id": "clean-03-attrs-one-loop",
+  "kind": "clean",
+  "split": "development",
+  "repository": "python-attrs/attrs",
+  "licence": "MIT",
+  "source_commit": "e1b2c9491bd7d73e6049d8ad54828cc785577103",
+  "parent_commit": "b393d79aafbf4ee58740f19dd4ad28ed29f3205c",
+  "commit_date": "2024-06-26",
+  "category": null,
+  "description": "Does the steps for cached properties in one loop instead of several.",
+  "bug_locations": [],
+  "pr_title": "Update _make.py",
+  "files": [
+    {
+      "path": "src/attr/_make.py",
+      "previous_path": null,
+      "status": "modified",
+      "patch": "@@ -931,19 +931,13 @@ class _ClassBuilder:\n         # To know to update them.\n         additional_closure_functions_to_update = []\n         if cached_properties:\n-            # Add cached properties to names for slotting.\n-            names += tuple(cached_properties.keys())\n-\n-            for name in cached_properties:\n-                # Clear out function from class to avoid clashing.\n-                del cd[name]\n-\n-            additional_closure_functions_to_update.extend(\n-                cached_properties.values()\n-            )\n-\n             class_annotations = _get_annotations(self._cls)\n             for name, func in cached_properties.items():\n+                # Add cached properties to names for slotting.\n+                names += (name,)\n+                # Clear out function from class to avoid clashing.\n+                del cd[name]\n+                additional_closure_functions_to_update.append(func)\n                 annotation = inspect.signature(func).return_annotation\n                 if annotation is not inspect.Parameter.empty:\n                     class_annotations[name] = annotation"
+    }
+  ],
+  "reviewer_verified": false
+}

@@ -8,7 +8,7 @@
   "parent_commit": "9532cba45d2339e90ebf04f178b1e4f2064e7328",
   "commit_date": "2023-05-01",
   "category": "security",
-  "description": "The Vary: Cookie header is missing when the session is emptied, so a cache can give one user's response to another.",
+  "description": "The Vary: Cookie header is missing when the session is empty or was emptied, and when the session cookie is renewed on a page that did not use the session, so a cache can give one user's response to another.",
   "bug_locations": [
     {
       "file_path": "src/flask/sessions.py",

@@ -8,7 +8,7 @@
   "parent_commit": "89e6975ad98654dc5e5f3c8f53a50739dd6dfd03",
   "commit_date": "2026-10-25",
   "category": null,
-  "description": "Parses MIME values without a regular expression.",
+  "description": "Splits MIME values with string functions instead of a regular expression. A slash inside a parameter no longer splits it, and spaces at the end are removed.",
   "bug_locations": [],
   "pr_title": "Update accept.py",
   "files": [

@@ -143,9 +143,66 @@ def test_one_case_can_be_answered_again(folder: Path, type_in: Answers) -> None:
     assert check.load_answers()[NAMES[0]].answer == "no"
 
 
-def test_an_unknown_case_name_is_an_error(folder: Path) -> None:
+@pytest.mark.parametrize("command", ["cases", "review"])
+def test_an_unknown_case_name_is_an_error(folder: Path, command: str) -> None:
     with pytest.raises(SystemExit, match="no case with the name 'bug-99'"):
-        check.main(["cases", "bug-99"])
+        check.main([command, "bug-99"])
+
+
+def test_review_shows_only_saved_answers_and_enter_keeps_them(
+    folder: Path, type_in: Answers, capsys: pytest.CaptureFixture[str]
+) -> None:
+    type_in("y", "n", "wrong line", "", "")
+    check.check_cases()
+    before = {path: path.read_bytes() for path in [*folder.glob("*.json"), check.ANSWERS]}
+    capsys.readouterr()
+
+    questions = type_in("", "")
+    check.main(["review"])
+
+    assert len(questions) == 2  # the skipped case is not a saved answer
+    assert "Enter to keep your answer" in questions[0]
+    assert {path: path.read_bytes() for path in before} == before
+    output = capsys.readouterr().out
+    assert "case 1 of 3, saved answer 1 of 2" in output
+    assert "Your last answer: yes" in output
+    assert "Your last answer: no, because: wrong line" in output
+
+
+def test_review_can_change_both_answers(folder: Path, type_in: Answers) -> None:
+    type_in("y", "n", "wrong line", "", "")
+    check.check_cases()
+
+    type_in("n", "I looked again", "y")
+    check.main(["review"])
+
+    assert not load(folder, NAMES[0]).reviewer_verified
+    assert load(folder, NAMES[1]).reviewer_verified
+    saved = check.load_answers()
+    assert saved[NAMES[0]].reason == "I looked again"
+    assert NAMES[1] not in saved
+
+
+def test_review_can_start_at_a_case(folder: Path, type_in: Answers) -> None:
+    type_in("y", "y", "y")
+    check.check_cases()
+
+    questions = type_in("", "")
+    check.main(["review", NAMES[1]])
+
+    assert len(questions) == 2
+
+
+def test_stopping_at_the_reason_keeps_the_old_answer(folder: Path, type_in: Answers) -> None:
+    type_in("y", "y", "y")
+    check.check_cases()
+
+    type_in("n")  # and then Ctrl+C instead of a reason
+    with pytest.raises(SystemExit):
+        check.main(["review"])
+
+    assert load(folder, NAMES[0]).reviewer_verified
+    assert check.load_answers() == {}
 
 
 def test_matches_are_saved_and_a_skip_stays_open(tmp_path: Path, type_in: Answers) -> None:

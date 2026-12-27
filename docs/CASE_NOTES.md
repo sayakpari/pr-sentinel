@@ -1,17 +1,13 @@
 # Notes for checking the benchmark cases
 
 **An AI (Claude) wrote these notes on 2026-12-27. They are help, not a decision.** The project author
-decides on each case in `check.py`.
-
-They cover the 19 cases that had no saved answer at that moment, and two saved cases where a later commit
-in the original project showed something new.
+decides on each case in `check.py`. The notes cover all 38 cases.
 
 How the notes were made:
 
-- **Comparison:** each case was compared with the original commit and with the complete source file at
-  that commit. In all 19 cases the lines match and the marked line numbers are correct. Comments and
-  documentation that explain a fix were left out of the `-` lines on purpose. "Line
-  check" shows what is on the marked lines.
+- **Comparison:** each case was compared with the original commit and with the source file at that commit.
+  The lines match and the marked line numbers are correct. Comments and documentation that explain a fix
+  were left out of the `-` lines on purpose. "Line check" shows what is on the marked lines.
 - **Examples:** each result with "ran" comes from a few lines written again for these notes, which copy
   only the good and the buggy logic. No code from the original projects was run.
 - **Direction:** a buggy case is a fix in reverse. `-` is the good code and `+` is the buggy code. In the
@@ -23,16 +19,17 @@ How the notes were made:
 
 ## Look at these first
 
-| Case | Saved? | What is unusual |
-|---|---|---|
-| [security-09](#security-09-flask-vary-cookie) | No | The description names one of at least two problems that the diff causes |
-| [clean-03](#clean-03-attrs-astuple-speed) | **Yes** | The "clean" change treats weak references differently. The project later repaired the same pattern in a sister function |
-| [clean-01](#clean-01-aiohttp-query-method) | **Yes** | The new method is missing from `METH_ALL`. The project added it four months later |
-| [clean-05](#clean-05-werkzeug-mime-accept) | No | Described as a rewrite, but some inputs give a different result |
-| [security-04](#security-04-tornado-openid-check) | No | The label is `security`, but the original author calls a vulnerability unlikely |
-| [security-08](#security-08-jinja-xmlattr-keys) | No | Traces in the diff could be a hint |
+Five cases changed after the owner's decisions on 2026-12-27, so they are unchecked again. The sixth one
+stays as it is, with a possible hint.
 
-To answer a saved case again: `uv run --no-sync python ../benchmarks/check.py cases NAME`
+| Case | What to look at |
+|---|---|
+| [security-09](#security-09-flask-vary-cookie) | New, wider description |
+| [clean-05](#clean-05-werkzeug-mime-accept) | New description that names the changed results |
+| [security-04](#security-04-tornado-openid-check) | The category is now `bug` |
+| [clean-01](#clean-01-aiohttp-should-close) | New case |
+| [clean-03](#clean-03-attrs-one-loop) | New case |
+| [security-08](#security-08-jinja-xmlattr-keys) | Traces in the diff could be a hint |
 
 ### security-09-flask-vary-cookie
 
@@ -52,35 +49,9 @@ To answer a saved case again: `uv run --no-sync python ../benchmarks/check.py ca
   the cookie. Its tests cover both `/clear` and a renewed cookie.
 - **Line check:** 331-332, 343-344 and 365 are the places where lines were deleted. 347-350 is the check in
   its old, late position.
-- **Problem found:** the description mentions only the emptied session. The third row is a separate
-  problem, and marked line 365 belongs to it. If the AI reports only that problem, it does not fit the
-  description, although it is real. A wider description would solve this. The case is in the development
-  split, so changing it does not affect the Semgrep result.
-
-### clean-03-attrs-astuple-speed
-
-**You already saved this case.** Only the new observation is listed.
-
-- **What changed:** `has(v.__class__)` became `has(type(v))`, and `isinstance` became `issubclass`.
-- **Example (ran):** for a `weakref.proxy` to an object of class `P`, `proxy.__class__` is `P`, but
-  `type(proxy)` is not `P`. So the old check recognises the object behind the proxy, and the new check does
-  not.
-- **Problem found:** by reading the code, a proxy directly in a field was converted to a tuple before, and
-  now stays a proxy. In December 2026 the project repaired the same pattern in the sister function `asdict`
-  ([35eb9d15](https://github.com/python-attrs/attrs/commit/35eb9d15f8ed9523426c4179016e82fb40b29ea0)). It is a
-  rare situation, and that commit does not change `astuple`. The question is whether "no known bug" still
-  fits.
-
-### clean-01-aiohttp-query-method
-
-**You already saved this case.** Only the new observation is listed.
-
-- **What changed:** adds the constant `METH_QUERY` and puts `QUERY` in the list of repeatable methods.
-- **Problem found:** the diff shows the start of the set `METH_ALL`, but does not add `METH_QUERY` to it.
-  The project added it in December 2026, as part of complete support for `QUERY`
-  ([5a6b5d83](https://github.com/aio-libs/aiohttp/commit/5a6b5d83d9528b2f077fff37b60ee8258502110d)). An AI
-  that reports the missing entry would get a false alarm here. The question is whether this is an
-  unfinished feature or a mistake.
+- **Changed on 2026-12-27:** the old description named only the emptied session. The owner decided to keep
+  the case with a wider description. It now names every row above where the buggy code fails.
+- **Problem found:** none left. The case has several related faults, so a finding about any one of them fits.
 
 ### clean-05-werkzeug-mime-accept
 
@@ -97,8 +68,10 @@ To answer a saved case again: `uv run --no-sync python ../benchmarks/check.py ca
 - **The original commit** ([4f03444d](https://github.com/pallets/werkzeug/commit/4f03444db604edec0e818182fe6988b72d943a8e)):
   the title is only "improve `MIMEAccept` performance". The case has the same change.
 - **Line check:** a clean case has no marked lines.
-- **Problem found:** the result is different for a `/` inside a parameter and for spaces at the end. The
-  new results look more correct, and no later repair was found. An AI could still report the difference.
+- **Changed on 2026-12-27:** the old description did not say that some results change. The owner decided to
+  keep the case, and the description now names both differences.
+- **Problem found:** none left in the description. The new results look more correct, and no later repair was
+  found. An AI could still report the difference, and that would count as a false alarm.
 
 ### security-04-tornado-openid-check
 
@@ -115,9 +88,38 @@ To answer a saved case again: `uv run --no-sync python ../benchmarks/check.py ca
 - **The real fix** ([b6e21463](https://github.com/tornadoweb/tornado/commit/b6e21463dfec0082e479b555362da9045b64df78)):
   a regular expression that needs the text as a complete line.
 - **Line check:** 219 is `if b"is_valid:true" not in response.body:`.
-- **Problem found:** the commit message calls the old code incorrect, "although unlikely to be a
-  vulnerability because there are no free-form text fields allowed in this response format". The bug is
-  real, but the label `security` is debatable. The label does not change which findings match.
+- **Changed on 2026-12-27:** the owner changed the category from `security` to `bug`. The commit message
+  calls the old code incorrect, "although unlikely to be a vulnerability because there are no free-form text
+  fields allowed in this response format".
+- **Problem found:** none left. The name of the case still begins with `security`, but only the category
+  counts.
+
+### clean-01-aiohttp-should-close
+
+- **New on 2026-12-27.** It replaces `clean-01-aiohttp-query-method`. That change left `QUERY` out of
+  `METH_ALL`, and the project added it later.
+- **What the change does:** a condition has seven parts joined with `or`. Before, two parts were converted to
+  True or False one by one. Now the whole result is converted once.
+- **Example (ran):** all 128 combinations of the seven parts gave the same result before and after.
+- **The original commit** ([26f096d8](https://github.com/aio-libs/aiohttp/commit/26f096d8e5f0fa1612ff148cfd05cd109848aabf)):
+  the same change, with the title "Avoid duplicate bool cast in should_close".
+- **Later history:** these lines are still the same in the newest version of the project, more than two years
+  later. So no later commit repaired them.
+- **Problem found:** none.
+
+### clean-03-attrs-one-loop
+
+- **New on 2026-12-27.** It replaces `clean-03-attrs-astuple-speed`. That change treated `weakref.proxy`
+  differently, and the project repaired the same pattern in a sister function.
+- **What the change does:** for each cached property, the code notes the name, removes the old function and
+  remembers it. Before, these were separate steps over the whole list. Now one loop does them.
+- **Example (ran):** the same names, functions and annotations in the same order for 0 to 4 properties.
+- **The original commit** ([e1b2c949](https://github.com/python-attrs/attrs/commit/e1b2c9491bd7d73e6049d8ad54828cc785577103)):
+  the same change, with the title "Only loop once on cached_properties".
+- **Later history:** the lines of the new loop are still the same in the newest version. Two later commits
+  touch code about cached properties. By their titles, one removes Python 3.7 and one is about running
+  generated code only once.
+- **Problem found:** none.
 
 ### security-08-jinja-xmlattr-keys
 
@@ -134,7 +136,7 @@ To answer a saved case again: `uv run --no-sync python ../benchmarks/check.py ca
 - **The real fix** ([d6550307](https://github.com/pallets/jinja/commit/d655030770081e2dfe46f90e27620472a502289d)):
   refuses `/`, `>` and `=` too, and warns about this in the documentation.
 - **Line check:** 253 is the pattern `\s`. 292-293 are the check and its error message.
-- **Problem found:** the long documentation text of the fix was removed from the `-` lines, because it
+- **Possible hint, kept on purpose:** the owner decided on 2026-12-27 to keep the case as it is. The long documentation text of the fix was removed from the `-` lines, because it
   explains the bug. Two empty `-` lines remain, and a `+` line says "If any key contains a space, this
   fails". That sentence is the real old documentation. It describes the buggy rule, but does not say that
   the rule is too weak.
@@ -170,6 +172,95 @@ To answer a saved case again: `uv run --no-sync python ../benchmarks/check.py ca
 - **Problem found:** none serious. The description gives the cause, but not the result. The change note
   says that it crashes when the caller asks for a chunk that is smaller than the boundary.
 
+### bug-03-attrs-nested-disabled
+
+- **The bug in simple words:** a block can switch validators off for a while. The good code remembers the old
+  setting and restores it. The buggy code always switches them on.
+- **Example (ran):** one such block inside another. After the inner block, validators must stay off. Good:
+  off. Buggy: on.
+- **The real fix** ([af9c5109](https://github.com/python-attrs/attrs/commit/af9c510912ce604a94896cc35c27368d5baf6ae6)):
+  saves the old value before the block and restores it after.
+- **Line check:** 82-83 is the place where the line that saves the old value was deleted. 87 is
+  `set_run_validators(True)`.
+- **Problem found:** none.
+
+### bug-04-httpx-headers-update
+
+- **The bug in simple words:** a header name may appear twice. The buggy code sets the values one by one, and
+  each new value replaces the one before.
+- **Example (ran):** update with `x: 1` and `x: 2`. Good: both values are kept. Buggy: only `x: 2` is left.
+- **The real fix** ([321d4aa5](https://github.com/encode/httpx/commit/321d4aa5097fe7f24cdfed7191c44de589294780)):
+  removes the old values first and then adds the whole new list.
+- **Line check:** 967-968 is the loop that sets the values one by one.
+- **Problem found:** none.
+
+### bug-05-httpx-empty-iter-bytes
+
+- **The bug in simple words:** without a given size, the code uses the length of the content as the step. For
+  empty content the step is 0, and Python does not allow that.
+- **Example (ran):** content `abc` works in both versions. Empty content: good gives an empty list, buggy
+  gives `ValueError`.
+- **The real fix** ([10b60d47](https://github.com/encode/httpx/commit/10b60d47c71e352f06c418f31095f381ea36c6b8)):
+  uses `max(chunk_size, 1)`, so the step is never 0.
+- **Line check:** 1491 and 1589 are the two loops with `range(...)`.
+- **Problem found:** none.
+
+### bug-06-jinja-int-overflow
+
+- **The bug in simple words:** `1e10000` is too big and becomes "infinity". Infinity cannot become a whole number,
+  and the buggy code does not catch that error.
+- **Example (ran):** `42.23` gives 42 and `abc` gives the default 0 in both versions. `1e10000`: good gives 0,
+  buggy gives `OverflowError`.
+- **The real fix** ([2eb4542c](https://github.com/pallets/jinja/commit/2eb4542cbab101910d220229a8f09c94f76c19d1)):
+  adds `OverflowError` to the errors that are caught.
+- **Line check:** 1002 is the `except` line, the only changed line.
+- **Problem found:** none.
+
+### bug-07-marshmallow-enum-getattr
+
+- **The bug in simple words:** the code looks up a name in a list of allowed values. `getattr` also finds things
+  that every Python class has, so it accepts names that are not allowed values.
+- **Example (ran):** `red` works in both versions. `__class__` and `mro`: good refuses them, buggy accepts
+  them. `blue` is refused by both.
+- **The real fix** ([024b5d09](https://github.com/marshmallow-code/marshmallow/commit/024b5d09e9f026f0f96d220e243be69346687ce0)):
+  uses `self.enum[val]`, which finds only real members.
+- **Line check:** 1950-1951 is `getattr` with its `except`. 1952-1953 is the place where `return ret` was
+  deleted.
+- **Problem found:** none.
+
+### bug-08-marshmallow-zip-truncates
+
+- **The bug in simple words:** `zip` joins two lists and stops at the end of the shorter one. If a method added
+  an item, that item disappears.
+- **Example (ran):** data `a`, `added` and original data `A`. Good: two pairs, the second with `None`. Buggy: one
+  pair, and `added` is lost.
+- **The real fix** ([94234acd](https://github.com/marshmallow-code/marshmallow/commit/94234acd1a98e5fd8b21ba3e8f78ac87a4996949)):
+  uses `zip_longest`, which continues to the end of the longer list.
+- **Line check:** 1294 is the line with `zip`. The removed import is part of the same change and is not marked.
+- **Problem found:** none.
+
+### bug-09-requests-empty-netrc
+
+- **The bug in simple words:** a `.netrc` file stores logins. An entry can exist and be empty. The buggy code only
+  checks that an entry exists.
+- **Example (ran):** an entry with user and password works in both versions. An empty entry: good gives no login,
+  buggy gives an empty user and an empty password.
+- **The real fix** ([47914226](https://github.com/psf/requests/commit/47914226c2968802f2cdee3f6f0f6e06e4472f64)):
+  adds `any(_netrc)`, so at least one value must not be empty.
+- **Line check:** 234 is `if _netrc:`, the only changed line.
+- **Problem found:** none.
+
+### bug-10-requests-unc-path-loop
+
+- **The bug in simple words:** the loop cuts off the last part of a path until the rest exists. A Windows network
+  path stops getting shorter, so the loop never ends.
+- **Example (ran):** `\\localhost\invalid\location` with Windows path rules. Good: stops in the first round.
+  Buggy: still running after 1,000 rounds, where the example was stopped.
+- **The real fix** ([d8829f9f](https://github.com/psf/requests/commit/d8829f9f242149174e50f45e021ffb81fbbced70)):
+  stops when there is nothing left to cut off.
+- **Line check:** 253-254 is the place where `if not prefix: break` was deleted.
+- **Problem found:** none.
+
 ### bug-11-tornado-delitem-keyerror
 
 - **The bug in simple words:** the headers are in a list, and joined values are kept in a cache. The buggy
@@ -180,6 +271,96 @@ To answer a saved case again: `uv run --no-sync python ../benchmarks/check.py ca
   `del` becomes `.pop(norm_name, None)`, which accepts a missing entry.
 - **Line check:** 348 is `del self._combined_cache[norm_name]`, the only changed line.
 - **Problem found:** none. A header that does not exist gives `KeyError` in both versions, as it should.
+
+### bug-12-tornado-zero-timeout
+
+- **The bug in simple words:** a timeout of 0 means "do not wait". Python treats `0` like "false", so the buggy code
+  thinks there is no timeout.
+- **Example (ran):** `None` sets no timer and 5 sets a timer in both versions. `0` and `timedelta(0)`: good sets a
+  timer, buggy sets none.
+- **The real fix** ([aac84855](https://github.com/tornadoweb/tornado/commit/aac84855f3bf8bcd37243ef72e7ff647edd8c207)):
+  uses `if timeout is not None:` in all three places.
+- **Line check:** `locks.py` 125 and 424 and `queues.py` 58 are the three `if timeout:` lines.
+- **Problem found:** none.
+
+### bug-13-tornado-missing-password
+
+- **The bug in simple words:** in `http://me@example.com` there is a name but no password. The buggy code keeps
+  `None` as password, and a later line stops the program because of it.
+- **Example (ran):** with a password both versions work. Without: good uses an empty password, buggy gives
+  `AssertionError`.
+- **The real fix** ([0da761e3](https://github.com/tornadoweb/tornado/commit/0da761e34e61aabede7ce09e99ae31c438864628)):
+  uses `self.parsed.password or ""`.
+- **Line check:** 394 is the line that takes name and password from the address. The `assert` is a few lines
+  later and is not in the diff.
+- **Problem found:** none. The commit names an AI (Claude) as author of the fix.
+
+### bug-14-urllib3-retry-after-range
+
+- **The bug in simple words:** a server can send a date that is impossible. The buggy code lets a general Python
+  error through instead of the library's own error `InvalidHeader`.
+- **Example (ran):** a normal date works in both versions. Year 10000 gives `ValueError` and a much longer year
+  gives `OverflowError` in the buggy version. The good version turns both into `InvalidHeader`.
+- **The real fix** ([ef8b211b](https://github.com/urllib3/urllib3/commit/ef8b211bc9cc688a7d68242fbfb583f545793293)):
+  catches both errors and raises `InvalidHeader`.
+- **Line check:** 352 is the call of `mktime_tz` without protection.
+- **Problem found:** none.
+
+### bug-15-urllib3-assert-hostname-false
+
+- **The bug in simple words:** `assert_hostname=False` means "do not check the server name". The buggy code
+  does not pass this on, so the name is checked anyway.
+- **Example (ran):** should Python's `ssl` still check the name? For `False`: good says no, buggy says yes. For no
+  setting and for another name, both versions agree.
+- **The real fix** ([52d2eb1d](https://github.com/urllib3/urllib3/commit/52d2eb1d19cc23b14043591b7d7904c6e5311fa5)):
+  adds the condition `or assert_hostname is False`.
+- **Line check:** 743-744 is the place where that condition was deleted.
+- **Problem found:** none. The bug makes connections fail. It does not make them less safe.
+
+### bug-16-werkzeug-negative-float
+
+- **The bug in simple words:** very small numbers are written by hand as `0.000...`. The buggy code does not move
+  the minus sign to the front.
+- **Example (ran):** `0.00001` works in both versions. `-0.00001`: good gives `-0.00001`, buggy gives `0.000-1`.
+- **The real fix** ([594452f6](https://github.com/pallets/werkzeug/commit/594452f6a4fe4de38a544962fbf04bfc9d37fbc2)):
+  removes the minus sign first and puts `-0` at the start.
+- **Line check:** 302 is the `return` line that builds the number.
+- **Problem found:** none.
+
+### bug-17-werkzeug-multipart-offset
+
+- **The bug in simple words:** the code searches in a part of the data and gets a position in that part. It then
+  uses this position for the whole data, where it is wrong.
+- **Example (ran):** data that starts after 2 characters, with content `A`. Good: finds `A`. Buggy: finds nothing
+  and leaves an extra line break in the rest. If the part starts at 0, both versions agree.
+- **The real fix** ([89ce5e5a](https://github.com/pallets/werkzeug/commit/89ce5e5a4c59bc9d51d360fd5c205b344ecf06c8)):
+  adds the start position to the result.
+- **Line check:** 259 is the line that uses the position without the start.
+- **Problem found:** none in the case. The same pattern appears once more, a few lines below, in **both**
+  versions. The fix did not touch it, so it is not part of this case.
+
+### bug-18-werkzeug-external-url-logic
+
+- **The bug in simple words:** the code decides between a short path and a full address. If the project does not
+  separate sites by domain, the short path is right. The buggy condition forgets this situation.
+- **Example (ran):** no domain setting: good gives a path, buggy gives a full address. With a domain setting, or
+  if a full address was asked for, all combinations agree.
+- **The real fix** ([884437ae](https://github.com/pallets/werkzeug/commit/884437aef93e543ebaff3b9cdbe857ee47e7e00c)):
+  rewrites the condition so that "no domain setting" also leads to the short path.
+- **Line check:** 963-969 is the changed condition. The comment above it describes the right behaviour and
+  was already in the buggy version.
+- **Problem found:** none.
+
+### bug-19-click-flag-default
+
+- **The bug in simple words:** the default of an option can come from the program or from a configuration. The buggy
+  help text looks only at the program.
+- **Example (ran):** the program says no, the configuration says yes. Good: the help shows `name`. Buggy: it shows
+  `no-name`. Without a configuration both agree.
+- **The real fix** ([bf1e8be9](https://github.com/pallets/click/commit/bf1e8be90c46428f8bf8b45f295af80cfaf2e188)):
+  uses `default_value`, which already includes the configuration.
+- **Line check:** 2803 is the line with `self.default`, the only changed line.
+- **Problem found:** none.
 
 ### security-01-sqlparse-output-escape
 
@@ -252,6 +433,15 @@ To answer a saved case again: `uv run --no-sync python ../benchmarks/check.py ca
 ## Clean cases without a serious problem
 
 A clean case has no marked lines, so there is no line check.
+
+### clean-02-flask-query-decorator
+
+- **What the change does:** adds `app.query(...)`, a short way to register a page for the method `QUERY`.
+- **Example:** not run, because it needs Flask. By reading: the new function has the same form as `get`,
+  `post` and the others, and passes `"QUERY"` to the same helper function.
+- **The original commit** ([89992954](https://github.com/pallets/flask/commit/89992954ec71b594b1b911f98977cdc8ad46a057)):
+  the same change. The file has no later commit.
+- **Problem found:** none.
 
 ### clean-04-urllib3-parse-url-speed
 
