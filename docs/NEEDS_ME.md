@@ -5,8 +5,8 @@ comes last, as you decided.
 
 ## 1. Decide on the 38 benchmark cases (Phase 5)
 
-You chose to decide on part of the cases yourself. 13 others are checked only by AI and count as final. Seven
-cases still wait for you: security-01, security-02, security-04, security-05, security-09, clean-04 and clean-05. This command shows each case with a link to the
+**Done on 2026-12-28.** You decided on 25 cases, all with yes. The 13 others are checked only by AI and count
+as final. No case is open. If you want to change an answer: this command shows each open case with a link to the
 original commit, and saves your answer at once. You can stop with `q` and continue later. The notes in [CASE_NOTES.md](CASE_NOTES.md)
 help you, with the unusual cases at the top.
 
@@ -30,7 +30,7 @@ the answer away? If a case is wrong, tell me its name and I will fix or remove i
 
 **It must run again**, because four test cases changed after that run (clean-01, clean-05, clean-10 and
 security-04).
-Wait until all 38 cases are final, and then do these steps once more.
+All 38 cases are final now, so do these steps once more.
 
 Semgrep makes no AI call, so you can do this before Gemini. It runs on GitHub, because Windows blocks it
 on this computer. You need only the website:

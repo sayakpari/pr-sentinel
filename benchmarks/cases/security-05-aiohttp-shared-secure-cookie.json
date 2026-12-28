@@ -25,5 +25,6 @@
       "patch": "@@ -455,9 +455,6 @@ class CookieJar(AbstractCookieJar):\n         # Send shared cookie\n         key = (\"\", \"\")\n         for c in self._cookies[key].values():\n-            if is_not_secure and c[\"secure\"]:\n-                continue\n-\n             # Check cache first\n             if c.key in self._morsel_cache[key]:\n                 filtered[c.key] = self._morsel_cache[key][c.key]"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true,
+  "ai_checked": false
 }

@@ -19,5 +19,6 @@
       "patch": "@@ -241,18 +241,25 @@ class Accept(cabc.Sequence[tuple[str, float]]):\n         return None\n \n \n-_mime_split_re = re.compile(r\"/|(?:[ \\t]*;[ \\t]*)\")\n+def _normalize_mime(value: str) -> list[str]:\n+    value = value.lower()\n+    mime, *params = value.split(\";\")\n+    left, sep, right = mime.rstrip(\" \\t\").partition(\"/\")\n \n+    if not sep:\n+        out = [left]\n+    else:\n+        out = [left, right]\n \n-def _normalize_mime(value: str) -> list[str]:\n-    return _mime_split_re.split(value.lower())\n+    out.extend(p.strip(\" \\t\") for p in params)\n+    return out\n \n \n class MIMEAccept(Accept):\n     \"\"\"A parsed ``Accept`` header.\"\"\"\n \n     def _specificity(self, value: str) -> tuple[bool, ...]:\n-        return tuple(x != \"*\" for x in _mime_split_re.split(value))\n+        return tuple(x != \"*\" for x in _normalize_mime(value))\n \n     def _value_matches(self, app_value: str, req_value: str) -> bool:\n         # from the client, can't match"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true,
+  "ai_checked": false
 }

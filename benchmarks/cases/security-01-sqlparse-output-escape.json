@@ -30,5 +30,6 @@
       "patch": "@@ -62,8 +62,9 @@ class OutputPythonFilter(OutputFilter):\n                     yield sql.Token(T.Whitespace, after_lb)\n                 continue\n \n-            else:\n-                token.value = token.value.replace('\\\\', '\\\\\\\\').replace(\"'\", \"\\\\'\")\n+            # Token has escape chars\n+            elif \"'\" in token.value:\n+                token.value = token.value.replace(\"'\", \"\\\\'\")\n \n             # Put the token\n             yield sql.Token(T.Text, token.value)\n@@ -110,8 +111,9 @@ class OutputPHPFilter(OutputFilter):\n                     yield sql.Token(T.Whitespace, after_lb)\n                 continue\n \n-            else:\n-                token.value = token.value.replace('\\\\', '\\\\\\\\').replace('\"', '\\\\\"')\n+            # Token has escape chars\n+            elif '\"' in token.value:\n+                token.value = token.value.replace('\"', '\\\\\"')\n \n             # Put the token\n             yield sql.Token(T.Text, token.value)"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true,
+  "ai_checked": false
 }

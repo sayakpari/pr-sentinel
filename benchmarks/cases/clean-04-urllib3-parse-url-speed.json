@@ -19,5 +19,6 @@
       "patch": "@@ -321,6 +321,10 @@ def _encode_invalid_chars(\n \n \n def _remove_path_dot_segments(path: str) -> str:\n+    # Fast path: without a '.' or '..' segment there is nothing to remove.\n+    if \"/.\" not in path and not path.startswith(\".\"):\n+        return path\n+\n     # See http://tools.ietf.org/html/rfc3986#section-5.2.4 for pseudo-code\n     segments = path.split(\"/\")  # Turn the path into a list of segments\n     output = []  # Initialize the variable to use to store output\n@@ -390,6 +394,10 @@ def _normalize_host(host: str | None, scheme: str | None) -> str | None:\n                 else:\n                     return host.lower()\n             elif not _IPV4_RE.match(host):\n+                # Fast path: for an ASCII host without percent-encoding,\n+                # IDNA-encoding each label reduces to lower-casing it.\n+                if \"%\" not in host and host.isascii():\n+                    return host.lower()\n                 if \"%\" in host:\n                     address, separator, zone = host.partition(\"%\")\n                     if \":\" in address and host.isascii() and _IPV6_RE.match(address):"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true,
+  "ai_checked": false
 }

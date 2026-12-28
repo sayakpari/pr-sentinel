@@ -30,5 +30,6 @@
       "patch": "@@ -318,12 +318,11 @@ class SecureCookieSessionInterface(SessionInterface):\n         if not app.secret_key:\n             return None\n \n-        keys: list[str | bytes] = []\n+        keys: list[str | bytes] = [app.secret_key]\n \n         if fallbacks := app.config[\"SECRET_KEY_FALLBACKS\"]:\n             keys.extend(fallbacks)\n \n-        keys.append(app.secret_key)\n         return URLSafeTimedSerializer(\n             keys,  # type: ignore[arg-type]\n             salt=self.salt,"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true,
+  "ai_checked": false
 }

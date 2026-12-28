@@ -25,5 +25,6 @@
       "patch": "@@ -73,7 +73,6 @@ import base64\n import binascii\n import hashlib\n import hmac\n-import re\n import time\n import urllib.parse\n import uuid\n@@ -217,7 +216,7 @@ class OpenIdMixin:\n         self, response: httpclient.HTTPResponse\n     ) -> dict[str, Any]:\n         handler = cast(RequestHandler, self)\n-        if re.search(rb\"(?m)^is_valid:true$\", response.body) is None:\n+        if b\"is_valid:true\" not in response.body:\n             raise AuthError(\"Invalid OpenID response: %r\" % response.body)\n \n         # Make sure we got back at least an email from attribute exchange"
     }
   ],
-  "reviewer_verified": false
+  "reviewer_verified": true,
+  "ai_checked": false
 }
